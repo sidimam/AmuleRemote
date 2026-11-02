@@ -2,6 +2,20 @@
 
 All notable changes to aMule Remote. The same notes appear in the [GitHub Releases](https://github.com/sidimam/AmuleRemote/releases), in the App Store "What's New" of every platform, in the [wiki → Features](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the [Homebrew tap](https://github.com/sidimam/homebrew-tap).
 
+## 1.5.1 (build 27) — 2026-11-02
+
+### Performance
+- **Much lower CPU use while the app sits idle** — with the window open on Search (hundreds of results) the Mac App Store copy of 1.5 used 15–20 % of a core. Every poll (every 3 s) republished stats, connection state and the queue even when nothing had changed, so the whole interface was recomputed: the search results were re-sorted and each row scanned the download queue. Now the polled data is published **only when it changes**, the “already in the queue” check uses a hash index, the Search views (Mac and iOS) re-sort only when results, filter or order change, and the caches on disk (first-seen dates, completed files, background snapshot) are written only when they change.
+- **Adaptive refresh** — 3 s while you use the app, 6 s when it is visible but another app is in front, 20 s when no window is visible (minimized, hidden, covered; on iPhone/iPad when the app is inactive). Coming back refreshes at once. Notifications keep working, only a few seconds later.
+- Measured on the Mac against a real amuled with a 597-result global search: frontmost 6.5 % → 5.0 % during the search (≈3 % once it ends), visible in the background 6.0 % → 1.7 %, hidden 4.3 % → 0.6 % (average CPU over 30 s).
+
+### Server profiles
+- **The server password now lives in the profile**, like in Unraid Drive: it is saved with the profile and, with iCloud sync on, travels with it to iPhone, iPad, Mac, Vision Pro and Apple TV (iCloud Key-Value Storage, in `profiles.v1` and in a separate `credentials.v1` map that older versions do not rewrite). The most recent change wins; a copy without a password never erases a known one. Passwords saved in the Keychain by earlier versions are **imported automatically** at the first launch (the old Keychain items stay for older versions on other devices). The Share Extension and the widgets read it from the shared current profile.
+
+### Checks
+- iPhone Duo closed: the outer display shows the whole app, with the status, the toolbar buttons and the tab bar in the right-hand band reserved by the system (Transfers, Search, Servers, More).
+- Store note: generic “We update the app regularly…” text in every listing language; details only here and in the GitHub release.
+
 ## 1.5 (build 26) — 2026-10-21
 
 ### iPhone Duo and iPad
