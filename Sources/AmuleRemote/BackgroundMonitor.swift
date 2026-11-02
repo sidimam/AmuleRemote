@@ -19,17 +19,8 @@ enum BackgroundMonitor {
         // Senza il permesso di sistema le notifiche non arrivano: il controllo
         // sarebbe solo consumo di batteria.
         guard await Notifier.isAuthorized() else { return }
-        let defaults = UserDefaults.standard
-        var host = defaults.string(forKey: "host") ?? ""
-        var port = defaults.object(forKey: "port") as? Int ?? 4712
-        // Se esiste un profilo predefinito, comanda lui.
-        if let def = ProfileStore.defaultID,
-           let p = ProfileStore.load().first(where: { $0.id == def }) {
-            host = p.host
-            port = p.port
-        }
-        guard !host.isEmpty, host.uppercased() != "DEMO" else { return }
-        let password = Keychain.loadPassword(account: "\(host):\(port)") ?? ""
+        // Profilo predefinito (o ultimo server usato) con la password del profilo.
+        guard let (host, port, password) = ProfileStore.defaultConnection() else { return }
         await checkOnce(host: host, port: port, password: password)
     }
 

@@ -166,8 +166,9 @@ enum Notifier {
 
     static func recordNetState(server: String, ed2k: Bool, kad: Bool) {
         let d = UserDefaults.standard
-        d.set(ed2k, forKey: "bg-ed2k-\(server)")
-        d.set(kad, forKey: "bg-kad-\(server)")
+        // Chiamata a ogni giro di polling: si scrive solo quando cambia.
+        if d.object(forKey: "bg-ed2k-\(server)") as? Bool != ed2k { d.set(ed2k, forKey: "bg-ed2k-\(server)") }
+        if d.object(forKey: "bg-kad-\(server)") as? Bool != kad { d.set(kad, forKey: "bg-kad-\(server)") }
     }
 
     static func lastNetState(server: String) -> (ed2k: Bool, kad: Bool)? {
@@ -226,10 +227,22 @@ enum Notifier {
     }
 
     static func recordQueue(server: String, entries: [String: QueueEntry]) {
-        if let data = try? JSONEncoder().encode(entries) {
-            UserDefaults.standard.set(data, forKey: "bg-queue-\(server)")
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let data = try? encoder.encode(entries) else { return }
+        // Chiamata a ogni giro di polling: si scrive quando cambia l'elenco dei
+        // file, altrimenti al massimo ogni 30 s (il progresso serve solo ai
+        // controlli in background, che girano a minuti di distanza).
+        let key = "bg-queue-\(server)"
+        let names = Set(entries.keys)
+        let now = Date()
+        if let last = lastQueueWrite[key], last.names == names, now.timeIntervalSince(last.date) < 30 { return }
+        if UserDefaults.standard.data(forKey: key) != data {
+            UserDefaults.standard.set(data, forKey: key)
         }
+        lastQueueWrite[key] = (names, now)
     }
+    nonisolated(unsafe) private static var lastQueueWrite: [String: (names: Set<String>, date: Date)] = [:]
 
     static func lastQueue(server: String) -> [String: QueueEntry] {
         guard let data = UserDefaults.standard.data(forKey: "bg-queue-\(server)"),

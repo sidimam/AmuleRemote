@@ -39,7 +39,7 @@ enum WidgetEC {
         guard let p = Keychain.loadSharedProfile() else {
             throw NSError(domain: "aMuleRemote", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Nessun profilo server configurato in aMule Remote.")])
         }
-        guard let password = Keychain.loadPassword(account: p.address), !password.isEmpty else {
+        guard let password = p.resolvedPassword, !password.isEmpty else {
             throw NSError(domain: "aMuleRemote", code: 2, userInfo: [NSLocalizedDescriptionKey: String(localized: "Password del server non trovata: apri aMule Remote e connettiti una volta.")])
         }
         let client = ECClient()

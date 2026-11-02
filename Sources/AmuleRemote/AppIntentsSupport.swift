@@ -16,16 +16,7 @@ enum IntentEC {
     }
 
     static func withClient<T>(_ body: (ECClient) async throws -> T) async throws -> T {
-        let defaults = UserDefaults.standard
-        var host = defaults.string(forKey: "host") ?? ""
-        var port = defaults.object(forKey: "port") as? Int ?? 4712
-        if let def = ProfileStore.defaultID,
-           let p = ProfileStore.load().first(where: { $0.id == def }) {
-            host = p.host
-            port = p.port
-        }
-        let password = Keychain.loadPassword(account: "\(host):\(port)") ?? ""
-        guard !host.isEmpty, !password.isEmpty, host.uppercased() != "DEMO" else {
+        guard let (host, port, password) = ProfileStore.defaultConnection() else {
             throw IntentError(message: String(localized: "Nessun profilo server configurato in aMule Remote."))
         }
         let client = ECClient()

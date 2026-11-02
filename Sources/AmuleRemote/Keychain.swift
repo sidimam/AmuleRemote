@@ -23,7 +23,17 @@ struct SharedProfile: Codable, Equatable {
     var host: String
     var port: Int
     var name: String
+    /// Dalla 1.5.1 la password viaggia con il profilo condiviso (le estensioni
+    /// non leggono i profili dell'app). nil nelle voci scritte dalle build
+    /// precedenti: allora le estensioni ripiegano sulla voce "host:port".
+    var password: String? = nil
     var address: String { "\(host):\(port)" }
+
+    /// Password da usare: quella del profilo, altrimenti la voce storica.
+    var resolvedPassword: String? {
+        if let p = password, !p.isEmpty { return p }
+        return Keychain.loadPassword(account: address)
+    }
 }
 
 enum Keychain {
@@ -97,9 +107,12 @@ enum Keychain {
     }
 
     /// Scritto dall'app a ogni cambio di profilo/connessione; letto dalle estensioni.
-    static func saveSharedProfile(host: String, port: Int, name: String) {
+    static func saveSharedProfile(host: String, port: Int, name: String, password: String?) {
         guard !host.isEmpty, host.uppercased() != "DEMO" else { return }
-        guard let data = try? JSONEncoder().encode(SharedProfile(host: host, port: port, name: name)) else { return }
+        let shared = SharedProfile(host: host, port: port, name: name,
+                                   password: (password ?? "").isEmpty ? nil : password)
+        if loadSharedProfile() == shared { return }
+        guard let data = try? JSONEncoder().encode(shared) else { return }
         var add = sharedQuery()
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock

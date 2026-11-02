@@ -127,7 +127,7 @@ final class AppState: ObservableObject {
     // Data
     @Published var stats = StatsSnapshot()
     @Published var connState = ConnState()
-    @Published var downloads: [DownloadItem] = []
+    @Published var downloads: [DownloadItem] = [] { didSet { rebuildDownloadIndex() } }
     @Published var uploads: [UploadItem] = []
     @Published var servers: [ServerItem] = []
     @Published var sharedFiles: [SharedFileItem] = []
@@ -195,6 +195,22 @@ final class AppState: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
+        #if DEBUG
+        // Collaudo della migrazione 1.5 → 1.5.1: `-seedLegacyProfile <host> <porta> <password>`
+        // ricrea lo stato di una 1.5 (profilo senza password, password nel
+        // Portachiavi con account "host:port"); al lancio successivo, senza
+        // argomento, la password deve comparire nel profilo.
+        let seedArgs = ProcessInfo.processInfo.arguments
+        if let i = seedArgs.firstIndex(of: "-seedLegacyProfile"), i + 3 < seedArgs.count, let sp = Int(seedArgs[i + 2]) {
+            let legacy = ServerProfile(name: "Legacy test", host: seedArgs[i + 1], port: sp, updatedAt: Date())
+            ProfileStore.save([legacy])
+            ProfileStore.defaultID = legacy.id
+            defaults.set(legacy.host, forKey: "host")
+            defaults.set(sp, forKey: "port")
+            defaults.set(99, forKey: "walkthroughVersion")
+            Keychain.savePassword(seedArgs[i + 3], account: legacy.address, synchronizable: false)
+        }
+        #endif
         host = defaults.string(forKey: "host") ?? ""
         port = defaults.object(forKey: "port") as? Int ?? 4712
         autoConnect = defaults.bool(forKey: "autoConnect")
@@ -220,9 +236,13 @@ final class AppState: ObservableObject {
             profiles = [p]
             defaultProfileID = p.id
         }
+        // 1.5.1: le password passano dal Portachiavi al profilo (una volta sola
+        // per profilo; le voci storiche restano per le versioni precedenti).
+        profiles = Self.importLegacyPasswords(profiles)
         // All'avvio comanda il profilo predefinito, se esiste.
         if let def = profiles.first(where: { $0.id == defaultProfileID }) {
-            Keychain.saveSharedProfile(host: def.host, port: def.port, name: def.name)
+            Keychain.saveSharedProfile(host: def.host, port: def.port, name: def.name,
+                                       password: def.password)
             host = def.host
             port = def.port
         }
@@ -238,7 +258,7 @@ final class AppState: ObservableObject {
         AppIconColor.apply(iconColor)
 
         if !host.isEmpty {
-            password = Keychain.loadPassword(account: "\(host):\(port)") ?? ""
+            password = ProfileStore.password(host: host, port: port, in: profiles) ?? ""
         }
         // Riapertura: se c'è uno snapshot dell'ultimo server, l'app parte
         // subito in stato Offline con i dati in cache e si riconnette da sola
@@ -286,6 +306,15 @@ final class AppState: ObservableObject {
         if args.contains("-demo") {
             locked = false
             enterDemoMode()
+            // Collaudo prestazioni: `-demoSearch N` apre una ricerca con N risultati.
+            if let i = args.firstIndex(of: "-demoSearch"), i + 1 < args.count, let n = Int(args[i + 1]) {
+                var session = SearchSession(query: "prova", type: .global)
+                session.results = DemoData.bulkSearchResults(count: n)
+                session.progress = 1
+                searchSessions.append(session)
+                activeSearchID = session.id
+                selectedSection = .search
+            }
             if let i = args.firstIndex(of: "-section"), i + 1 < args.count {
                 switch args[i + 1] {
                 case "search": selectedSection = .search
@@ -310,8 +339,36 @@ final class AppState: ObservableObject {
     func applyProfile(_ p: ServerProfile) {
         host = p.host
         port = p.port
-        password = Keychain.loadPassword(account: p.address) ?? ""
-        Keychain.saveSharedProfile(host: p.host, port: p.port, name: p.name)
+        password = p.hasPassword ? (p.password ?? "") : (ProfileStore.password(host: p.host, port: p.port, in: profiles) ?? "")
+        Keychain.saveSharedProfile(host: p.host, port: p.port, name: p.name, password: password)
+    }
+
+    /// Importa nei profili le password che le build ≤ 1.5 tenevano nel
+    /// Portachiavi (account "host:port"). Data di modifica all'epoca: qualunque
+    /// password cambiata in seguito, su qualunque dispositivo, prevale.
+    static func importLegacyPasswords(_ list: [ServerProfile]) -> [ServerProfile] {
+        var out = list
+        var changed = false
+        for i in out.indices where !out[i].hasPassword {
+            if let pw = Keychain.loadPassword(account: out[i].address), !pw.isEmpty {
+                out[i].password = pw
+                out[i].secretsModifiedAt = Date(timeIntervalSince1970: 0)
+                changed = true
+            }
+        }
+        if changed { ProfileStore.save(out) }
+        return out
+    }
+
+    /// Dopo una connessione riuscita la password usata diventa quella del profilo.
+    private func storePasswordInCurrentProfile() {
+        guard !password.isEmpty,
+              let i = profiles.firstIndex(where: { $0.host == host && $0.port == port }) else { return }
+        if profiles[i].password != password {
+            profiles[i].password = password
+            profiles[i].secretsModifiedAt = Date()
+        }
+        Keychain.saveSharedProfile(host: host, port: port, name: profiles[i].name, password: password)
     }
 
     /// Cambio rapido: disconnette dal server corrente e connette al profilo scelto.
@@ -343,6 +400,11 @@ final class AppState: ObservableObject {
         deletedProfileIDs = deleted
         pushProfilesToCloud()
         OfflineCache.delete(server: p.address)
+        // Via anche l'eventuale voce storica, che altrimenti la ricerca della
+        // password ritroverebbe se il server venisse aggiunto di nuovo.
+        if !profiles.contains(where: { $0.address == p.address }) {
+            Keychain.deletePassword(account: p.address)
+        }
     }
 
     func setDefaultProfile(_ p: ServerProfile) {
@@ -492,8 +554,8 @@ final class AppState: ObservableObject {
             offlineError = nil
             stopOfflineMonitor()
             lastNetState = nil
-            Keychain.savePassword(password, account: "\(host):\(port)")
             autoCreateProfileIfNeeded()
+            storePasswordInCurrentProfile()
             loadCompletedCache()
             loadFirstSeen()
             markActivity()
@@ -521,7 +583,7 @@ final class AppState: ObservableObject {
     /// user (or iOS AutoFill from the Passwords app) has just entered.
     func reloadStoredPassword() {
         guard password.isEmpty else { return }
-        if let p = Keychain.loadPassword(account: "\(host):\(port)"), !p.isEmpty {
+        if let p = ProfileStore.password(host: host, port: port, in: profiles), !p.isEmpty {
             password = p
         }
     }
@@ -704,9 +766,40 @@ final class AppState: ObservableObject {
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.pollTick()
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                let wait = self?.pollPace.interval ?? 3_000_000_000
+                try? await Task.sleep(nanoseconds: wait)
             }
         }
+    }
+
+    /// Ritmo del polling. 3 s con l'app in uso; più lento quando nessuno la
+    /// guarda, così ferma o dietro ad altre finestre non consuma CPU per
+    /// aggiornare viste che nessuno vede. Le notifiche (download completati,
+    /// reti cadute) continuano ad arrivare, solo con qualche secondo di ritardo.
+    enum PollPace: Equatable {
+        /// In primo piano e visibile.
+        case active
+        /// Visibile ma non in primo piano (Mac: un'altra app attiva; iOS: Centro di Controllo, multitasking).
+        case inactive
+        /// Nessuna finestra visibile (ridotta nel Dock, coperta, app nascosta).
+        case hidden
+
+        var interval: UInt64 {
+            switch self {
+            case .active: return 3_000_000_000
+            case .inactive: return 6_000_000_000
+            case .hidden: return 20_000_000_000
+            }
+        }
+    }
+    private(set) var pollPace: PollPace = .active
+
+    func setPollPace(_ pace: PollPace) {
+        guard pace != pollPace else { return }
+        let speedingUp = pace.interval < pollPace.interval
+        pollPace = pace
+        // Tornando in vista: un giro subito, senza aspettare la pausa lunga.
+        if speedingUp, connected, pollTask != nil { startPolling() }
     }
 
     private func pollTick() async {
@@ -736,11 +829,13 @@ final class AppState: ObservableObject {
         do {
             let statsReply = try await client.request(
                 ECPacket(.statReq, tags: [.uint8(.detailLevel, ECDetailLevel.web.rawValue)]))
-            stats = StatsSnapshot.parse(statsReply)
+            let newStats = StatsSnapshot.parse(statsReply)
+            if newStats != stats { stats = newStats }
 
             let connReply = try await client.request(
                 ECPacket(.getConnState, tags: [.uint8(.detailLevel, ECDetailLevel.web.rawValue)]))
-            connState = ConnState.parse(connReply)
+            let newConn = ConnState.parse(connReply)
+            if newConn != connState { connState = newConn }
             notifyNetworkTransitions()
         } catch {
             handle(error)
@@ -791,10 +886,21 @@ final class AppState: ObservableObject {
     /// Used to colour search rows (red = in transfer, green = already done).
     func matchState(for hash: Data) -> SearchMatch {
         if completedCache[hash] != nil { return .completed }
-        if let item = downloads.first(where: { $0.hash == hash }) {
-            return item.isComplete ? .completed : .downloading
+        if let complete = downloadIndex[hash] {
+            return complete ? .completed : .downloading
         }
         return .none
+    }
+
+    /// Indice hash → completato della coda, per matchState: la Ricerca lo
+    /// interroga per ogni riga a ogni ridisegno (centinaia di risultati), una
+    /// scansione lineare della coda per riga costava parecchia CPU.
+    private var downloadIndex: [Data: Bool] = [:]
+    private func rebuildDownloadIndex() {
+        var idx: [Data: Bool] = [:]
+        idx.reserveCapacity(downloads.count)
+        for d in downloads { idx[d.hash] = d.isComplete }
+        downloadIndex = idx
     }
     // Last progress seen for every hash, to detect completion even when a fast
     // download vanishes from the queue between two polls without ever being
@@ -815,13 +921,19 @@ final class AppState: ObservableObject {
         for (hex, epoch) in dict {
             if let h = dataFromHex(hex) { firstSeen[h] = Date(timeIntervalSince1970: epoch) }
         }
+        savedFirstSeen = firstSeen
     }
 
+    private var savedFirstSeen: [Data: Date]?
     private func saveFirstSeen() {
+        // Scritto solo se cambia: prima ogni giro di polling (3 s) riscriveva
+        // UserDefaults e teneva occupato anche cfprefsd.
+        guard savedFirstSeen != firstSeen else { return }
         var dict: [String: Double] = [:]
         for (h, d) in firstSeen { dict[hexString(h)] = d.timeIntervalSince1970 }
         if let data = try? JSONEncoder().encode(dict) {
             UserDefaults.standard.set(data, forKey: firstSeenKey)
+            savedFirstSeen = firstSeen
         }
     }
 
@@ -830,11 +942,16 @@ final class AppState: ObservableObject {
         guard let data = UserDefaults.standard.data(forKey: completedKey),
               let items = try? JSONDecoder().decode([DownloadItem].self, from: data) else { return }
         for item in items { completedCache[item.hash] = item }
+        savedCompletedKeys = Set(completedCache.keys)
     }
 
+    private var savedCompletedKeys: Set<Data>?
     private func saveCompletedCache() {
+        let keys = Set(completedCache.keys)
+        guard savedCompletedKeys != keys else { return }
         if let data = try? JSONEncoder().encode(Array(completedCache.values)) {
             UserDefaults.standard.set(data, forKey: completedKey)
+            savedCompletedKeys = keys
         }
     }
 
@@ -901,8 +1018,11 @@ final class AppState: ObservableObject {
             let freshWithAge = fresh.map { item -> DownloadItem in
                 var i = item; i.firstSeen = firstSeen[item.hash]; return i
             }
-            downloads = (freshWithAge + completedCache.values)
+            let newDownloads = (freshWithAge + completedCache.values)
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            // Pubblicato solo se cambia: un'assegnazione identica invaliderebbe
+            // comunque tutte le viste che osservano AppState (CPU sprecata).
+            if newDownloads != downloads { downloads = newDownloads }
         } catch {
             handle(error)
         }
@@ -913,7 +1033,8 @@ final class AppState: ObservableObject {
         do {
             let reply = try await client.request(
                 ECPacket(.getUloadQueue, tags: [.uint8(.detailLevel, ECDetailLevel.web.rawValue)]))
-            uploads = reply.allTags(.client).enumerated().map { UploadItem.parse($0.element, index: $0.offset) }
+            let newUploads = reply.allTags(.client).enumerated().map { UploadItem.parse($0.element, index: $0.offset) }
+            if newUploads != uploads { uploads = newUploads }
         } catch {
             handle(error)
         }
@@ -1063,14 +1184,15 @@ final class AppState: ObservableObject {
             let prog = try await client.request(ECPacket(.searchProgress))
             if let i = indexOfLive(), let v = prog.tag(.searchStatus)?.numberValue {
                 // 0xffff = progress unknown (Kad); 100 = finished
-                if v <= 100 { searchSessions[i].progress = Double(v) / 100 }
+                if v <= 100, searchSessions[i].progress != Double(v) / 100 { searchSessions[i].progress = Double(v) / 100 }
                 if v >= 100 && v != 0xFFFF { searchSessions[i].inProgress = false }
             }
             let res = try await client.request(
                 ECPacket(.searchResults, tags: [.uint8(.detailLevel, ECDetailLevel.web.rawValue)]))
             let items = res.allTags(.searchFile).compactMap(SearchResultItem.parse)
             if let i = indexOfLive(), !items.isEmpty || !searchSessions[i].inProgress {
-                searchSessions[i].results = items.sorted { $0.sources > $1.sources }
+                let sorted = items.sorted { $0.sources > $1.sources }
+                if sorted != searchSessions[i].results { searchSessions[i].results = sorted }
             }
         } catch { handle(error) }
     }
@@ -1121,8 +1243,9 @@ final class AppState: ObservableObject {
         do {
             let reply = try await client.request(
                 ECPacket(.getServerList, tags: [.uint8(.detailLevel, ECDetailLevel.web.rawValue)]))
-            servers = reply.allTags(.server).compactMap(ServerItem.parse)
+            let newServers = reply.allTags(.server).compactMap(ServerItem.parse)
                 .sorted { $0.users > $1.users }
+            if newServers != servers { servers = newServers }
         } catch { handle(error) }
     }
 
@@ -1229,7 +1352,8 @@ final class AppState: ObservableObject {
         do {
             let reply = try await client.request(ECPacket(.getLog))
             let lines = reply.allTags(.string).compactMap(\.stringValue)
-            logText = lines.joined()
+            let newLog = lines.joined()
+            if newLog != logText { logText = newLog }
         } catch { handle(error) }
     }
 

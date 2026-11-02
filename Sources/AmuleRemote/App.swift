@@ -78,6 +78,7 @@ struct ContentView: View {
         // Clic e tasti azzerano il timer di inattività (e riconnettono da offline).
         .onAppear {
             MacActivityMonitor.start { state.markActivity() }
+            MacVisibilityMonitor.start(state)
             consumeQuickAction()
             // Collaudo/screenshot: `-appSettings` apre subito la finestra Impostazioni.
             if ProcessInfo.processInfo.arguments.contains("-appSettings") {

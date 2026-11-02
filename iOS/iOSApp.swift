@@ -49,7 +49,12 @@ struct AmuleRemoteiOSApp: App {
                 if !state.demoMode {
                     BackgroundRefresh.schedule()
                 }
+            case .inactive:
+                // Centro di Controllo, multitasking, notifica in primo piano:
+                // l'app si vede ma non la si usa.
+                state.setPollPace(.inactive)
             case .active:
+                state.setPollPace(.active)
                 Task { await state.refreshNotificationStatus() }
                 if state.offline && !state.locked {
                     Task { await state.resumeFromOffline() }

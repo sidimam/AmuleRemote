@@ -24,6 +24,41 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+/// Ritmo del polling secondo la visibilità dell'app: in uso, dietro a
+/// un'altra app, oppure senza finestre visibili (ridotta, coperta, nascosta).
+@MainActor
+enum MacVisibilityMonitor {
+    private static var tokens: [Any] = []
+
+    static func start(_ state: AppState) {
+        guard tokens.isEmpty else { return }
+        let center = NotificationCenter.default
+        let names: [Notification.Name] = [
+            NSApplication.didBecomeActiveNotification,
+            NSApplication.didResignActiveNotification,
+            NSApplication.didHideNotification,
+            NSApplication.didUnhideNotification,
+            NSApplication.didChangeOcclusionStateNotification,
+            NSWindow.didMiniaturizeNotification,
+            NSWindow.didDeminiaturizeNotification,
+            NSWindow.didChangeOcclusionStateNotification,
+        ]
+        for name in names {
+            tokens.append(center.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { update(state) }
+            })
+        }
+        update(state)
+    }
+
+    private static func update(_ state: AppState) {
+        let app = NSApplication.shared
+        let visible = !app.isHidden && app.occlusionState.contains(.visible)
+            && app.windows.contains { $0.isVisible && !$0.isMiniaturized && $0.occlusionState.contains(.visible) }
+        state.setPollPace(!visible ? .hidden : (app.isActive ? .active : .inactive))
+    }
+}
+
 /// Clic e tasti nella finestra azzerano il timer di inattività (come il tocco
 /// su iOS): senza questo il Mac non saprebbe che l'utente è presente.
 enum MacActivityMonitor {

@@ -393,7 +393,7 @@ struct SharedFileItem: Identifiable, Hashable, Codable {
 
 // MARK: - Stats / connection state
 
-struct StatsSnapshot: Codable {
+struct StatsSnapshot: Codable, Equatable {
     var ulSpeed: Double = 0
     var dlSpeed: Double = 0
     var ulSpeedLimit: UInt64 = 0
@@ -435,7 +435,7 @@ struct StatsSnapshot: Codable {
     }
 }
 
-struct ConnState: Codable {
+struct ConnState: Codable, Equatable {
     var ed2kConnected = false
     var ed2kConnecting = false
     var kadOK = false

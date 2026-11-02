@@ -23,7 +23,17 @@ struct iOSSearchView: View {
 
     private var activeSession: SearchSession? { state.activeSearchSession }
 
-    private var sortedResults: [SearchResultItem] {
+    /// Risultati ordinati, ricalcolati solo quando cambiano risultati o
+    /// ordinamento (non a ogni giro di polling della coda).
+    @State private var sortedResults: [SearchResultItem] = []
+
+    private struct ResultsKey: Equatable {
+        var results: [SearchResultItem]
+        var sortKey: String
+        var sortAsc: Bool
+    }
+
+    private func computeSortedResults() -> [SearchResultItem] {
         let items = activeSession?.results ?? []
         let sorted: [SearchResultItem]
         switch sortKey {
@@ -168,6 +178,9 @@ struct iOSSearchView: View {
                             Button("Annulla", role: .cancel) { downloadTarget = nil }
                         }
                     }
+                }
+                .onChange(of: ResultsKey(results: activeSession?.results ?? [], sortKey: sortKey, sortAsc: sortAsc), initial: true) { _, _ in
+                    sortedResults = computeSortedResults()
                 }
                 .listStyle(.plain)
                 #if !os(visionOS)

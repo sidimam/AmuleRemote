@@ -365,6 +365,18 @@ enum DemoData {
     /// Risultati fittizi generati dal testo cercato: tutti riferiti a contenuti
     /// liberi. Il primo coincide con un download completato (verde) e il secondo
     /// con uno in coda (rosso), per mostrare la colorazione dei risultati.
+    /// Collaudo prestazioni (`-demo -demoSearch N`): N risultati sintetici,
+    /// come una ricerca globale reale con centinaia di file.
+    static func bulkSearchResults(count: Int) -> [SearchResultItem] {
+        (0..<count).map { i in
+            var h = Data(count: 16)
+            h[0] = UInt8(i & 0xFF); h[1] = UInt8((i >> 8) & 0xFF); h[2] = 0xB0; h[15] = 0x5E
+            return SearchResultItem(hash: h, name: "Risultato di prova \(i) — pubblico dominio.mkv",
+                                    size: UInt64(50_000_000 + i * 1_337_000), sources: UInt64((i * 37) % 400),
+                                    completeSources: UInt64((i * 11) % 90), alreadyKnown: i % 17 == 0)
+        }
+    }
+
     static func searchResults(query: String) -> [SearchResultItem] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         var out: [SearchResultItem] = [

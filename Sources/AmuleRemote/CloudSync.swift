@@ -5,14 +5,22 @@ import Security
 /// iCloud (opzionale, spenta di default):
 ///  - l'elenco dei profili, il profilo predefinito e le cancellazioni viaggiano
 ///    nell'iCloud Key-Value Storage (NSUbiquitousKeyValueStore);
-///  - le password restano nel Portachiavi, marcate `kSecAttrSynchronizable`
-///    così viaggiano nel Portachiavi iCloud (vedi Keychain.swift).
+///  - dalla 1.5.1 la password fa parte del profilo e viaggia con lui: dentro
+///    `profiles.v1` e, a parte, in `credentials.v1` (id → password), che le
+///    build ≤ 1.5 non conoscono e quindi non riscrivono: se una di quelle
+///    ripubblica `profiles.v1` senza password, le credenziali non si perdono.
 /// Nessun dato passa per server di terzi: solo l'account iCloud dell'utente.
 enum CloudSync {
     static let enabledKey = KeychainSyncPolicy.enabledKey
     private static let profilesKey = "profiles.v1"
     private static let defaultKey = "defaultProfile.v1"
     private static let deletedKey = "deletedProfiles.v1"
+    private static let credentialsKey = "credentials.v1"
+
+    struct Credentials: Codable, Equatable {
+        var password: String
+        var modifiedAt: Date?
+    }
 
     /// Interruttore dell'utente (UserDefaults, per dispositivo).
     static var isEnabled: Bool {
@@ -40,6 +48,13 @@ enum CloudSync {
         if let data = try? JSONEncoder().encode(payload.profiles) {
             store.set(data, forKey: profilesKey)
         }
+        var creds: [String: Credentials] = [:]
+        for p in payload.profiles where p.hasPassword {
+            creds[p.id.uuidString] = Credentials(password: p.password ?? "", modifiedAt: p.secretsModifiedAt)
+        }
+        if let data = try? JSONEncoder().encode(creds) {
+            store.set(data, forKey: credentialsKey)
+        }
         if let id = payload.defaultID {
             store.set(id.uuidString, forKey: defaultKey)
         } else {
@@ -54,7 +69,18 @@ enum CloudSync {
         guard isAvailable else { return nil }
         store.synchronize()
         guard let data = store.data(forKey: profilesKey),
-              let profiles = try? JSONDecoder().decode([ServerProfile].self, from: data) else { return nil }
+              var profiles = try? JSONDecoder().decode([ServerProfile].self, from: data) else { return nil }
+        // Credenziali a parte: vince la più recente fra profilo e mappa.
+        if let cdata = store.data(forKey: credentialsKey),
+           let creds = try? JSONDecoder().decode([String: Credentials].self, from: cdata) {
+            for i in profiles.indices {
+                guard let c = creds[profiles[i].id.uuidString], !c.password.isEmpty else { continue }
+                var withCred = profiles[i]
+                withCred.password = c.password
+                withCred.secretsModifiedAt = c.modifiedAt
+                profiles[i] = profiles[i].mergingSecrets(from: withCred)
+            }
+        }
         let defaultID = store.string(forKey: defaultKey).flatMap(UUID.init(uuidString:))
         let deleted = Set((store.array(forKey: deletedKey) as? [String] ?? []).compactMap(UUID.init(uuidString:)))
         return Payload(profiles: profiles, defaultID: defaultID, deleted: deleted)
@@ -136,10 +162,17 @@ extension AppState {
         for r in remote.profiles where !deleted.contains(r.id) {
             if let i = merged.firstIndex(where: { $0.id == r.id }) {
                 if (r.updatedAt ?? .distantPast) > (merged[i].updatedAt ?? .distantPast) {
-                    merged[i] = r
+                    // Campi del remoto, ma la password più recente fra le due:
+                    // una copia senza password non cancella quella nota.
+                    merged[i] = r.mergingSecrets(from: merged[i])
+                } else {
+                    merged[i] = merged[i].mergingSecrets(from: r)
                 }
-            } else if merged.contains(where: { $0.host == r.host && $0.port == r.port }) {
-                deleted.insert(r.id)   // stesso server, id diverso: resta la copia locale
+            } else if let j = merged.firstIndex(where: { $0.host == r.host && $0.port == r.port }) {
+                // Stesso server, id diverso: resta la copia locale (con la
+                // password del remoto se più recente o se a noi manca).
+                merged[j] = merged[j].mergingSecrets(from: r)
+                deleted.insert(r.id)
             } else {
                 merged.append(r)
             }
@@ -158,6 +191,9 @@ extension AppState {
         // Campi di connessione vuoti (primo avvio): proponi il predefinito.
         if host.isEmpty, let def = merged.first(where: { $0.id == defaultProfileID }) {
             applyProfile(def)
+        } else if password.isEmpty, let cur = currentProfile, cur.hasPassword {
+            // Password arrivata da iCloud per il server già impostato.
+            applyProfile(cur)
         }
     }
 
@@ -201,12 +237,11 @@ extension AppState {
         UserDefaults.standard.set(remote.updatedAt, forKey: Self.settingsUpdatedKey)
     }
 
-    /// Attiva/disattiva la sincronizzazione: le password dei profili vengono
-    /// riscritte come sincronizzate (Portachiavi iCloud) o solo locali.
+    /// Attiva/disattiva la sincronizzazione. Le password fanno parte dei
+    /// profili (dalla 1.5.1) e viaggiano con loro: il Portachiavi non c'entra più.
     func setCloudSync(_ enabled: Bool) {
         guard CloudSync.isAvailable, enabled != iCloudSyncEnabled else { return }
         iCloudSyncEnabled = enabled
-        Keychain.setSynchronizable(enabled, accounts: profiles.map(\.address))
         if enabled {
             cloudProfilesAvailable = 0
             if let remote = CloudSync.pull() {

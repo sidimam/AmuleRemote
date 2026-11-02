@@ -83,7 +83,7 @@ struct ProfileEditorView: View {
         _name = State(initialValue: profile?.name ?? "")
         _host = State(initialValue: profile?.host ?? "")
         _port = State(initialValue: profile?.port ?? 4712)
-        let stored = profile.flatMap { Keychain.loadPassword(account: $0.address) } ?? ""
+        let stored = profile.flatMap { ProfileStore.password(host: $0.host, port: $0.port) } ?? ""
         _password = State(initialValue: stored)
         _isDefault = State(initialValue: profile != nil && profile?.id == ProfileStore.defaultID)
     }
@@ -130,10 +130,12 @@ struct ProfileEditorView: View {
         profile.name = cleanName.isEmpty ? cleanHost : cleanName
         profile.host = cleanHost
         profile.port = port
-        state.upsertProfile(profile)
-        if !password.isEmpty {
-            Keychain.savePassword(password, account: profile.address)
+        // La password vive nel profilo (e con lui va su iCloud).
+        if !password.isEmpty, password != profile.password {
+            profile.password = password
+            profile.secretsModifiedAt = Date()
         }
+        state.upsertProfile(profile)
         if isDefault {
             state.setDefaultProfile(profile)
         } else if state.defaultProfileID == profile.id {

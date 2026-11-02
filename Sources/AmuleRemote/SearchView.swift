@@ -51,7 +51,26 @@ struct SearchView: View {
         state.searchSessions.contains { $0.inProgress }
     }
 
-    private var sortedResults: [SearchResultItem] {
+    /// Risultati filtrati e ordinati, ricalcolati SOLO quando cambiano i
+    /// risultati, i filtri o l'ordinamento. Prima erano una proprietà calcolata:
+    /// ogni giro di polling (statistiche, coda) li riordinava tutti e la
+    /// finestra ferma sulla Ricerca teneva la CPU al 15–20 %.
+    @State private var sortedResults: [SearchResultItem] = []
+
+    private struct ResultsKey: Equatable {
+        var results: [SearchResultItem]
+        var filter: String
+        var invert: Bool
+        var hideKnown: Bool
+        var sort: [KeyPathComparator<SearchResultItem>]
+    }
+
+    private var resultsKey: ResultsKey {
+        ResultsKey(results: activeResults, filter: resultFilter, invert: invertFilter,
+                   hideKnown: hideKnown, sort: sortOrder)
+    }
+
+    private func computeSortedResults() -> [SearchResultItem] {
         var items = activeResults
         if !resultFilter.isEmpty {
             items = items.filter {
@@ -252,6 +271,7 @@ struct SearchView: View {
                 }
                 .width(min: 120, ideal: 240)
             }
+            .onChange(of: resultsKey, initial: true) { _, _ in sortedResults = computeSortedResults() }
             .contextMenu(forSelectionType: Data.self) { hashes in
                 let items = activeResults.filter { hashes.contains($0.hash) }
                 Button("Scarica") {

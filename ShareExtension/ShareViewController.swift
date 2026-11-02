@@ -89,7 +89,7 @@ final class ShareModel: ObservableObject {
     /// Accoda i link con una connessione EC verso il profilo condiviso.
     func send() async {
         guard let p = profile else { phase = .failed(String(localized: "Nessun profilo server configurato in aMule Remote.")); return }
-        guard let password = Keychain.loadPassword(account: p.address), !password.isEmpty else {
+        guard let password = p.resolvedPassword, !password.isEmpty else {
             phase = .failed(String(localized: "Password del server non trovata: apri aMule Remote e connettiti una volta."))
             return
         }
