@@ -39,9 +39,9 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 
 ## Features
 
-### New in 1.5.2 (build 28)
+### New in 1.5.2 (build 29)
 
-> **1.5.2 (build 28, 30 Nov 2026)** — cleaner screens: every explanation and warning now sits behind an **(i) button** (popover; an *Info* row on Apple TV), the walkthrough shows just icon, title and (i), and the texts say where passwords really live (the server profile, synced through iCloud). Built with **Xcode 27.2**; the Mac app (DMG and Homebrew) is signed with the new **Developer ID certificate from Apple's G2 authority** (the previous one expires on 1 Feb 2027).
+> **1.5.2 (build 29, 30 Nov 2026)** — cleaner screens: every explanation and warning now sits behind an **(i) button** (popover; an *Info* row on Apple TV), the walkthrough shows just icon, title and (i), and the texts say where passwords really live (the server profile, synced through iCloud). Built with **Xcode 27.2**; the Mac app (DMG and Homebrew) is signed with the new **Developer ID certificate from Apple's G2 authority** (the previous one expires on 1 Feb 2027).
 
 ### New in 1.5.1 (build 27)
 
@@ -159,7 +159,7 @@ xcrun stapler staple "aMule Remote.app"
 
 ## Versioning
 
-Marketing version and build number are kept aligned across all platforms. Current: **1.5.2 (build 28)**. Release tags follow the pattern `v1.5.2-build28`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
+Marketing version and build number are kept aligned across all platforms. Current: **1.5.2 (build 29)**. Release tags follow the pattern `v1.5.2-build29`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
 
 ## Protocol verification
 

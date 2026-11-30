@@ -4,13 +4,13 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
-## 1.5.2 (build 28) — 2026-11-30
+## 1.5.2 (build 29) — 2026-11-30
 
 Explanations behind an (i) button everywhere, up-to-date wording about where passwords are kept, new signing certificates.
 
 ### Interface
 - **Explanations behind an (i) button** — every explanatory sentence and warning that used to sit in view (the walkthrough pages, section notes in Settings, Profiles, Server lists, Diagnostics, About, the connection screen, advanced preferences, the Add link sheet) now sits behind an **info.circle** button next to the title or section header: a popover on iPhone, iPad, Mac and Apple Vision Pro, an *Info* row on Apple TV that opens an alert. Only short, self-explanatory labels stay on screen, with SF Symbols icons where a row had only text.
-- **Walkthrough** — each page shows icon, title and (i); the iCloud and notifications pages keep their buttons with short status labels (*Sync is on*, *No backup on iCloud*, *Notifications off*).
+- **Walkthrough** — each page shows an iOS 27-style icon (filled SF Symbol in white on a rounded square with the app color gradient, a bounce on every page), title and (i); the iCloud and notifications pages keep their buttons with short status labels (*Sync is on*, *No backup on iCloud*, *Notifications off*).
 - **Up-to-date wording** — the connection screens (iPhone/iPad/Vision Pro and Apple TV), the settings and the walkthrough no longer say that server and password are saved in the Keychain: since 1.5.1 they live in the server profile and, with iCloud sync on, travel with it through your iCloud account.
 - 15 new localized strings (Arabic, Chinese, English, French, German, Spanish).
 

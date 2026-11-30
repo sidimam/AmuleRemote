@@ -190,10 +190,18 @@ struct WalkthroughView: View {
     @ViewBuilder
     private func pageView(_ p: Page) -> some View {
         VStack(spacing: 22) {
+            // Stile iOS 27 (richiesta dell'utente del 30/11/2026): simbolo pieno
+            // bianco su un riquadro arrotondato con il gradiente del colore
+            // dell'app, come le icone delle Impostazioni; rimbalzo a ogni pagina.
             Image(systemName: p.icon)
-                .font(.system(size: iconPoints))   // @ScaledMetric: segue la dimensione testo del dispositivo
-                .foregroundStyle(.tint)
-                .symbolRenderingMode(.hierarchical)
+                .symbolVariant(.fill)
+                .font(.system(size: iconPoints * 0.55, weight: .semibold))   // @ScaledMetric: segue la dimensione testo
+                .foregroundStyle(.white)
+                .symbolEffect(.bounce, value: page)
+                .frame(width: iconPoints * 1.15, height: iconPoints * 1.15)
+                .background(AppIconColor.tint(for: state.iconColor).gradient, in: RoundedRectangle(cornerRadius: iconPoints * 0.27, style: .continuous))
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+                .accessibilityHidden(true)
             Text(p.title)
                 .font(titleFont)
                 .multilineTextAlignment(.center)
