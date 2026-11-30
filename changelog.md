@@ -22,6 +22,12 @@ Explanations behind an (i) button everywhere, up-to-date wording about where pas
 - **China mainland compliance declarations** (generative AI services, Security Assessment) completed in App Store Connect with “No”, as Apple requires from 16 Nov 2026.
 - Store note: generic “We update the app regularly…” text in every listing language.
 
+### Tests and release
+- Tested on simulators (iOS/iPadOS, tvOS, visionOS, watchOS 27.2) and on the Mac: iPhone 18 Pro (first launch with walkthrough, (i) popovers, “Skip” then relaunch without walkthrough, already-configured install upgraded without walkthrough, demo sections), iPad Pro 13, iPhone Duo (closed, open, half-open), Apple Vision Pro, Apple TV 4K (walkthrough with the *Info* button, settings with *Info* rows), Apple Watch Series 12 (`-demoData`), Mac (demo window and Settings).
+- Code in `30cac0d` and `ea3cae4`; tag `v1.5.2-build29`. Build 28 was uploaded for iOS and Mac only before the walkthrough icons and never submitted.
+- App Store: iOS, macOS and tvOS submitted on 30 Nov 2026 (waiting for review); visionOS submitted once Apple finishes processing its build.
+- Mac: DMG and zip signed with the Developer ID G2 certificate (issuer *Developer ID Certification Authority, OU=G2*), notarized and stapled; Homebrew cask `1.5.2,29` tested with `brew install --cask` before the push.
+
 ### Repository
 - `CHANGELOG.md` renamed to `changelog.md`; every commit now adds its entry here. Links in the README, the site and the wiki updated.
 
