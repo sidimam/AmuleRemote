@@ -164,11 +164,14 @@ struct AppInfoSection: View {
             .foregroundStyle(.primary)
             #endif
             #endif
+            InfoRow(aboutInfo)
         } header: {
-            Text("Informazioni app")
-        } footer: {
-            Text("\(AppLinks.copyright). Software libero con licenza MIT. Il protocollo EC (External Connections) appartiene al progetto aMule.")
+            InfoHeader("Informazioni app", info: aboutInfo)
         }
+    }
+
+    private var aboutInfo: InfoButton {
+        InfoButton(texts: [Text("\(AppLinks.copyright). Software libero con licenza MIT. Il protocollo EC (External Connections) appartiene al progetto aMule.")])
     }
 
     /// Riga informativa (versione, autore).

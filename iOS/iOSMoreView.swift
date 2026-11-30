@@ -57,9 +57,7 @@ struct iOSMoreView: View {
                             Label("Gestisci profili", systemImage: "person.2.badge.gearshape")
                         }
                     } header: {
-                        Text("Profili server")
-                    } footer: {
-                        Text("Cambiando profilo l'app si disconnette dal server corrente e si connette a quello scelto.")
+                        InfoHeader("Profili server", info: InfoButton("Cambiando profilo l'app si disconnette dal server corrente e si connette a quello scelto."))
                     }
                 }
 
@@ -106,9 +104,12 @@ struct iOSMoreView: View {
                     }
                     .disabled(!BiometricAuth.isAvailable)
                 } header: {
-                    Text("Impostazioni app")
-                } footer: {
-                    Text("Dopo il periodo di inattività scelto (e quando l'app va in background) la connessione al server si chiude per risparmiare batteria e dati, ma i dati restano visibili in stato Offline: la connessione riparte da sola al primo tocco o al ritorno in primo piano. Con la sincronizzazione iCloud i profili server e le loro password (Portachiavi iCloud) sono condivisi tra i tuoi dispositivi. Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono nelle Impostazioni di sistema: la riga Notifiche ti porta lì. Con il blocco attivo, all'apertura l'app chiede \(BiometricAuth.biometryLabel) prima di mostrare i contenuti. Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS).")
+                    InfoHeader("Impostazioni app", info: InfoButton(texts: [
+                        Text("Dopo il periodo di inattività scelto (e quando l'app va in background) la connessione al server si chiude per risparmiare batteria e dati, ma i dati restano visibili in stato Offline: la connessione riparte da sola al primo tocco o al ritorno in primo piano."),
+                        Text("Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi."),
+                        Text("Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono nelle Impostazioni di sistema: la riga Notifiche ti porta lì."),
+                        Text("Con il blocco attivo, all'apertura l'app chiede \(BiometricAuth.biometryLabel) prima di mostrare i contenuti."),
+                        Text("Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS).")]))
                 }
 
                 Section("Connessione") {
@@ -158,9 +159,7 @@ struct iOSServerTestView: View {
                 LabeledContent("Indirizzo", value: state.demoMode ? "DEMO (dati di esempio)" : "\(state.host):\(state.port)")
                 resultRow("Porta EC raggiungibile", done: ecDone, ok: ecOK, detail: ecDetail)
             } header: {
-                Text("Server EC (External Connections)")
-            } footer: {
-                Text("Verifica che l'app possa aprire una connessione TCP alla porta EC del server aMule.")
+                InfoHeader("Server EC (External Connections)", info: InfoButton("Verifica che l'app possa aprire una connessione TCP alla porta EC del server aMule."))
             }
 
             Section {
@@ -170,9 +169,7 @@ struct iOSServerTestView: View {
                     .keyboardType(.URL)
                 resultRow("Webserver risponde", done: webDone, ok: webOK, detail: webDetail)
             } header: {
-                Text("Webserver aMule (facoltativo)")
-            } footer: {
-                Text("Verifica se un eventuale webserver aMule (amuleweb) risponde all'indirizzo indicato, via HTTPS o HTTP.")
+                InfoHeader("Webserver aMule (facoltativo)", info: InfoButton("Verifica se un eventuale webserver aMule (amuleweb) risponde all'indirizzo indicato, via HTTPS o HTTP."))
             }
 
             Section {

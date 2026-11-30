@@ -45,8 +45,8 @@ struct iOSProfilesView: View {
                             .tint(.yellow)
                     }
                 }
-            } footer: {
-                Text("Il profilo con la stella è quello predefinito, proposto all'avvio. Scorri a sinistra per eliminare un profilo o renderlo predefinito.")
+            } header: {
+                InfoHeader(info: InfoButton("Il profilo con la stella è quello predefinito, proposto all'avvio. Scorri a sinistra per eliminare un profilo o renderlo predefinito."))
             }
         }
         .navigationTitle("Profili server")
@@ -104,9 +104,11 @@ struct ProfileEditorView: View {
                     PasswordField("Password", text: $password)
                 }
                 Section {
-                    Toggle("Profilo predefinito", isOn: $isDefault)
-                } footer: {
-                    Text("Il profilo predefinito viene proposto all'avvio dell'app e usato per i controlli in background.")
+                    Toggle(isOn: $isDefault) {
+                        Label("Profilo predefinito", systemImage: "star")
+                    }
+                } header: {
+                    InfoHeader(info: InfoButton("Il profilo predefinito viene proposto all'avvio dell'app e usato per i controlli in background."))
                 }
             }
             .navigationTitle(original == nil ? "Nuovo profilo" : "Modifica profilo")

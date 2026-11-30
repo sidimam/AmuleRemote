@@ -197,19 +197,42 @@ struct WalkthroughView: View {
             Text(p.title)
                 .font(titleFont)
                 .multilineTextAlignment(.center)
+            // Regola dell'utente (30/11/2026): le spiegazioni stanno dietro la (i),
+            // in vista restano titolo, stato e pulsanti.
+            InfoButton(texts: info(for: p))
+                #if !os(tvOS)
+                .font(.title3)
+                #endif
             switch p.id {
             case "icloud": cloudBody
             case "notifications": notificationsBody
-            default:
-                Text(p.text)
-                    .font(bodyFont)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            default: EmptyView()
             }
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: maxTextWidth)
+    }
+
+    /// Spiegazioni della pagina, mostrate dal pulsante (i).
+    private func info(for p: Page) -> [Text] {
+        switch p.id {
+        case "icloud":
+            return [Text("Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi."),
+                    Text("Il backup è unico per tutti i tuoi dispositivi. Puoi comunque attivare la sincronizzazione più tardi dalle impostazioni dell'app."),
+                    Text("Se su un altro dispositivo la sincronizzazione è già attiva, controlla che questo usi lo stesso account iCloud e cerca di nuovo. Puoi attivarla anche più tardi dalle impostazioni dell'app."),
+                    Text("Al primo avvio iCloud può impiegare qualche secondo a consegnare i dati.")]
+        case "notifications":
+            #if os(macOS)
+            let where_ = Text("Sul Mac le trovi in Impostazioni di Sistema → Notifiche → aMule Remote.")
+            #else
+            let where_ = Text("Su iPhone e iPad puoi sceglierle subito o nel Riepilogo programmato: lo decidi nella finestra di iOS e, in ogni momento, in Impostazioni → aMule Remote → Notifiche.")
+            #endif
+            return [Text("aMule Remote ti avvisa quando un download parte o finisce, quando il server aMule non risponde e quando le reti eD2k e Kad cadono o si riconnettono. Nessun filtro da configurare nell'app: quanto e come riceverle lo decidi nelle Impostazioni di sistema."),
+                    where_,
+                    Text("Puoi decidere anche più tardi dalla riga «Notifiche» nelle impostazioni dell'app.")]
+        default:
+            return [Text(p.text)]
+        }
     }
 
     /// Testo del backup trovato, con singolare e plurale separati.
@@ -230,17 +253,12 @@ struct WalkthroughView: View {
     private var cloudBody: some View {
         VStack(spacing: 16) {
             if state.iCloudSyncEnabled || cloudDone {
-                Label("Sincronizzazione attiva: i profili server e le password ti seguono su iPhone, iPad, Mac, Apple Vision Pro e Apple TV.", systemImage: "checkmark.circle.fill")
+                Label("Sincronizzazione attiva", systemImage: "checkmark.circle.fill")
                     .font(bodyFont)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.green)
             } else if !backupChecked {
                 ProgressView("Cerco un backup su iCloud…")
                     .font(bodyFont)
-                Text("Al primo avvio iCloud può impiegare qualche secondo a consegnare i dati.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             } else if let b = backup {
                 Text(backupText(b))
                     .font(bodyFont)
@@ -261,15 +279,10 @@ struct WalkthroughView: View {
                 #else
                 .buttonStyle(.borderedProminent)
                 #endif
-                Text("Il backup è unico per tutti i tuoi dispositivi. Puoi comunque attivare la sincronizzazione più tardi dalle impostazioni dell'app.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             } else {
-                Text("Nessun backup su iCloud. Attivando la sincronizzazione, i profili server e le loro password (Portachiavi iCloud) saranno condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.")
+                Text("Nessun backup su iCloud")
                     .font(bodyFont)
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
                 Button {
                     state.setCloudSync(true)
                     cloudDone = true
@@ -300,10 +313,6 @@ struct WalkthroughView: View {
                 #else
                 .buttonStyle(.bordered)
                 #endif
-                Text("Se su un altro dispositivo la sincronizzazione è già attiva, controlla che questo usi lo stesso account iCloud e cerca di nuovo. Puoi attivarla anche più tardi dalle impostazioni dell'app.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             }
         }
         // Il KVS al primo avvio (o dopo una reinstallazione) arriva in modo
@@ -333,27 +342,12 @@ struct WalkthroughView: View {
 
     private var notificationsBody: some View {
         VStack(spacing: 16) {
-            Text("aMule Remote ti avvisa quando un download parte o finisce, quando il server aMule non risponde e quando le reti eD2k e Kad cadono o si riconnettono. Nessun filtro da configurare nell'app: quanto e come riceverle lo decidi nelle Impostazioni di sistema.")
-                .font(bodyFont)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            #if os(macOS)
-            Text("Sul Mac le trovi in Impostazioni di Sistema → Notifiche → aMule Remote.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            #else
-            Text("Su iPhone e iPad puoi sceglierle subito o nel Riepilogo programmato: lo decidi nella finestra di iOS e, in ogni momento, in Impostazioni → aMule Remote → Notifiche.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            #endif
             switch state.notificationStatus {
             case .authorized, .provisional:
                 Label("Notifiche attive", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             case .denied:
-                Text("Le notifiche sono disattivate nelle Impostazioni di sistema.")
-                    .font(.footnote)
+                Label("Notifiche disattivate", systemImage: "bell.slash")
                     .foregroundStyle(.orange)
                 Button {
                     SystemSettings.openNotificationSettings()
@@ -374,9 +368,6 @@ struct WalkthroughView: View {
                 .buttonStyle(.borderedProminent)
                 #endif
                 .disabled(notificationsRequested)
-                Text("Puoi decidere anche più tardi dalla riga «Notifiche» nelle impostazioni dell'app.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
         }
         .task { await state.refreshNotificationStatus() }

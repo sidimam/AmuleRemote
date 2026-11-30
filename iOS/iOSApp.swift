@@ -206,12 +206,12 @@ struct iOSConnectionView: View {
                         Image(systemName: "network")
                             .font(.system(size: iconPoints))
                             .foregroundStyle(.tint)
-                        Text("aMule Remote")
-                            .font(.title2.bold())
-                        Text("Connessione al server amuled (External Connections)")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                        HStack(spacing: 8) {
+                            Text("aMule Remote")
+                                .font(.title2.bold())
+                            InfoButton("Connessione al server amuled (External Connections)",
+                                       "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.")
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
@@ -254,8 +254,10 @@ struct iOSConnectionView: View {
                                 Text("Nuovo server…").tag(Optional<UUID>.none)
                             }
                         }
-                        NavigationLink("Gestisci profili") {
+                        NavigationLink {
                             iOSProfilesView()
+                        } label: {
+                            Label("Gestisci profili", systemImage: "person.2.badge.gearshape")
                         }
                     }
                 }
@@ -273,9 +275,9 @@ struct iOSConnectionView: View {
                 .onChange(of: state.port) { _, _ in state.reloadStoredPassword() }
 
                 Section {
-                    Toggle("Connetti automaticamente all'avvio", isOn: $state.autoConnect)
-                } footer: {
-                    Text("Server e password vengono salvati automaticamente nel Portachiavi.")
+                    Toggle(isOn: $state.autoConnect) {
+                        Label("Connetti automaticamente all'avvio", systemImage: "bolt.badge.clock")
+                    }
                 }
 
                 Section {
@@ -306,8 +308,8 @@ struct iOSConnectionView: View {
                         }
                     }
                     .disabled(state.connecting)
-                } footer: {
-                    Text("Esplora l'app con dati di esempio, senza un server (equivale a inserire DEMO come host e DEMO come password).")
+                } header: {
+                    InfoHeader(info: InfoButton("Esplora l'app con dati di esempio, senza un server (equivale a inserire DEMO come host e DEMO come password)."))
                 }
             }
             .navigationTitle("Connessione")

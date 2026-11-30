@@ -70,19 +70,12 @@ struct MacGeneralSettings: View {
                 }
                 .disabled(!BiometricAuth.isAvailable)
             } header: {
-                Text("Impostazioni app")
-            } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Dopo il periodo di inattività scelto (nessun clic né tasto) la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola al primo clic o con «Riconnetti». Il cambio lingua è immediato per l'interfaccia; notifiche e formati si adeguano al prossimo avvio. Il colore tinge pulsanti e link dell'app e cambia l'icona nel Dock; quella nel Finder resta l'originale. Con il blocco attivo, all'avvio l'app chiede \(BiometricAuth.biometryLabel) (o la password del Mac) prima di mostrare i contenuti.")
-                    Text("Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono in Impostazioni di Sistema → Notifiche: la riga Notifiche ti porta lì.")
-                    if CloudSync.isAvailable {
-                        Text("Con la sincronizzazione iCloud i profili server e le loro password (Portachiavi iCloud) sono condivisi tra i tuoi dispositivi.")
-                    } else {
-                        Text("La sincronizzazione iCloud richiede la build firmata ufficiale (DMG dal sito, Homebrew o Mac App Store): questa copia non ha il profilo iCloud.")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                InfoHeader("Impostazioni app", info: InfoButton(texts: [
+                    Text("Dopo il periodo di inattività scelto (nessun clic né tasto) la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola al primo clic o con «Riconnetti». Il cambio lingua è immediato per l'interfaccia; notifiche e formati si adeguano al prossimo avvio. Il colore tinge pulsanti e link dell'app e cambia l'icona nel Dock; quella nel Finder resta l'originale. Con il blocco attivo, all'avvio l'app chiede \(BiometricAuth.biometryLabel) (o la password del Mac) prima di mostrare i contenuti."),
+                    Text("Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono in Impostazioni di Sistema → Notifiche: la riga Notifiche ti porta lì."),
+                    CloudSync.isAvailable
+                        ? Text("Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.")
+                        : Text("La sincronizzazione iCloud richiede la build firmata ufficiale (DMG dal sito, Homebrew o Mac App Store): questa copia non ha il profilo iCloud.")]))
             }
 
             AppInfoSection()

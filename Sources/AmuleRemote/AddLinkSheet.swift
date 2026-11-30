@@ -41,12 +41,16 @@ struct AddLinkSheet: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
-            #if os(macOS)
-            Text("Aggiungi link eD2k").font(.headline)
-            #endif
-            Text("Incolla uno o più link ed2k:// (anche uno per riga, o un testo che li contiene): l'app li riconosce da sola.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+            HStack {
+                #if os(macOS)
+                Text("Aggiungi link eD2k").font(.headline)
+                #else
+                Label { Text(verbatim: "ed2k://") } icon: { Image(systemName: "link") }
+                    .foregroundStyle(.secondary)
+                #endif
+                Spacer()
+                InfoButton("Incolla uno o più link ed2k:// (anche uno per riga, o un testo che li contiene): l'app li riconosce da sola.")
+            }
             TextEditor(text: $text)
                 .font(.callout.monospaced())
                 .frame(minHeight: 120, maxHeight: 220)

@@ -4,7 +4,26 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
-- Repository: `CHANGELOG.md` renamed to `changelog.md`; every commit now adds its entry here. Links in the README, the site and the wiki updated.
+## 1.5.2 (build 28) — 2026-11-30
+
+Explanations behind an (i) button everywhere, up-to-date wording about where passwords are kept, new signing certificates.
+
+### Interface
+- **Explanations behind an (i) button** — every explanatory sentence and warning that used to sit in view (the walkthrough pages, section notes in Settings, Profiles, Server lists, Diagnostics, About, the connection screen, advanced preferences, the Add link sheet) now sits behind an **info.circle** button next to the title or section header: a popover on iPhone, iPad, Mac and Apple Vision Pro, an *Info* row on Apple TV that opens an alert. Only short, self-explanatory labels stay on screen, with SF Symbols icons where a row had only text.
+- **Walkthrough** — each page shows icon, title and (i); the iCloud and notifications pages keep their buttons with short status labels (*Sync is on*, *No backup on iCloud*, *Notifications off*).
+- **Up-to-date wording** — the connection screens (iPhone/iPad/Vision Pro and Apple TV), the settings and the walkthrough no longer say that server and password are saved in the Keychain: since 1.5.1 they live in the server profile and, with iCloud sync on, travel with it through your iCloud account.
+- 15 new localized strings (Arabic, Chinese, English, French, German, Spanish).
+
+### Signing and build
+- **Mac (DMG and Homebrew) signed with the new Developer ID certificate** issued by Apple's *Developer ID Certification Authority (G2)* (expires 30 Dec 2027). The previous certificate, from the older authority, expires on 1 Feb 2027; until then two identities share the same name, so `release/build_dmg.sh` signs with the SHA-1 of the G2 certificate. The Developer ID provisioning profile (*aMule Remote Developer ID iCloud*) was regenerated on the G2 certificate.
+- **Built with Xcode 27.2** (27.2 SDKs for iOS, iPadOS, watchOS, macOS, visionOS and tvOS); App Store builds signed with the renewed Apple Distribution certificate (7 Nov 2026) and regenerated App Store profiles.
+
+### App Store
+- **China mainland compliance declarations** (generative AI services, Security Assessment) completed in App Store Connect with “No”, as Apple requires from 16 Nov 2026.
+- Store note: generic “We update the app regularly…” text in every listing language.
+
+### Repository
+- `CHANGELOG.md` renamed to `changelog.md`; every commit now adds its entry here. Links in the README, the site and the wiki updated.
 
 ## 1.5.1 (build 27) — 2026-11-02
 

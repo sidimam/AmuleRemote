@@ -11,16 +11,19 @@ struct ServerListsView: View {
     @State private var preview: ServerListSource?
     @State private var addError = false
 
+    private var trustedInfo: InfoButton {
+        InfoButton("Elenco mantenuto nel progetto e aggiornato senza nuove versioni dell'app. Ogni fonte viene scaricata e letta dall'app: vedi i server prima di importarli, anche se il tuo aMule non ha accesso al web.")
+    }
+
     var body: some View {
         Form {
             Section {
                 ForEach(manager.catalog.sources) { src in
                     sourceRow(src)
                 }
+                InfoRow(trustedInfo)
             } header: {
-                Text("Fonti affidabili")
-            } footer: {
-                Text("Elenco mantenuto nel progetto e aggiornato senza nuove versioni dell'app. Ogni fonte viene scaricata e letta dall'app: vedi i server prima di importarli, anche se il tuo aMule non ha accesso al web.")
+                InfoHeader("Fonti affidabili", info: trustedInfo)
             }
 
             Section {
@@ -60,13 +63,14 @@ struct ServerListsView: View {
                 }
                 .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty)
                 #endif
-            } header: {
-                Text("Le mie fonti")
-            } footer: {
                 #if os(tvOS)
-                Text("Le fonti personalizzate si aggiungono da iPhone, iPad o Mac.")
+                InfoButton("Le fonti personalizzate si aggiungono da iPhone, iPad o Mac.")
+                #endif
+            } header: {
+                #if os(tvOS)
+                Text("Le mie fonti")
                 #else
-                Text("Hai trovato un server.met sul web? Incolla qui l'indirizzo (anche .gz): l'app lo verifica e lo ricorda tra le tue fonti.")
+                InfoHeader("Le mie fonti", info: InfoButton("Hai trovato un server.met sul web? Incolla qui l'indirizzo (anche .gz): l'app lo verifica e lo ricorda tra le tue fonti."))
                 #endif
             }
 
@@ -77,7 +81,12 @@ struct ServerListsView: View {
                     Label("Verifica tutte le fonti", systemImage: "checkmark.circle")
                 }
                 if let err = manager.catalogError {
-                    Text("Catalogo non aggiornato: \(err)").font(.footnote).foregroundStyle(.secondary)
+                    HStack {
+                        Label("Catalogo non aggiornato", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        InfoButton(texts: [Text(verbatim: err)])
+                    }
                 }
             }
         }
@@ -143,6 +152,10 @@ struct ServerListPreviewView: View {
 
     private var servers: [ParsedServer] { manager.status[source.id]?.servers ?? [] }
 
+    private var importInfo: InfoButton {
+        InfoButton("«Sostituisci» rimuove prima i server già presenti in aMule. «Fai scaricare» passa l'indirizzo ad aMule, che deve avere accesso al web.")
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -199,8 +212,9 @@ struct ServerListPreviewView: View {
                             } label: {
                                 Label("Fai scaricare l'elenco al server", systemImage: "arrow.down.to.line")
                             }
-                        } footer: {
-                            Text("«Sostituisci» rimuove prima i server già presenti in aMule. «Fai scaricare» passa l'indirizzo ad aMule, che deve avere accesso al web.")
+                            InfoRow(importInfo)
+                        } header: {
+                            InfoHeader(info: importInfo)
                         }
                     }
                 }

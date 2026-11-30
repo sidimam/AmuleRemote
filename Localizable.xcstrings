@@ -2521,6 +2521,46 @@
         }
       }
     },
+    "Altre impostazioni solo in amule.conf": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات أخرى في amule.conf فقط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Einstellungen nur in amule.conf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other settings only in amule.conf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros ajustes solo en amule.conf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres réglages uniquement dans amule.conf"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设置仅在 amule.conf 中"
+          }
+        }
+      }
+    },
     "Altro": {
       "localizations": {
         "ar": {
@@ -3117,6 +3157,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "断开（超时或服务器掉线）后，只要应用保持打开，就会按所选间隔继续检查服务器，并通知已完成的下载和 eD2k/Kad 掉线（后者仅在服务器未启用自动重连时）。开启通知以接收提醒：首次开启时，应用会请求权限并发送一条测试通知。"
+          }
+        }
+      }
+    },
+    "Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند تفعيل المزامنة تتم مشاركة ملفات تعريف الخادم وكلمات مرورها بين كل أجهزتك عبر حساب iCloud: لا تمر أي بيانات عبر جهات خارجية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit aktiver Synchronisierung werden die Serverprofile und ihre Passwörter über deinen iCloud-Account auf allen deinen Geräten geteilt: Keine Daten laufen über Dritte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With sync on, your server profiles and their passwords are shared across all your devices through your iCloud account: no data goes through third parties."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la sincronización activa, los perfiles de servidor y sus contraseñas se comparten entre todos tus dispositivos a través de tu cuenta de iCloud: ningún dato pasa por terceros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec la synchronisation activée, les profils de serveur et leurs mots de passe sont partagés entre tous vos appareils via votre compte iCloud : aucune donnée ne passe par des tiers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启同步后，服务器配置及其密码会通过你的 iCloud 账户在所有设备间共享：数据不经过任何第三方。"
           }
         }
       }
@@ -4481,6 +4561,46 @@
         }
       }
     },
+    "Catalogo non aggiornato": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم تحديث الفهرس"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katalog nicht aktualisiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalog not updated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catálogo no actualizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalogue non mis à jour"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目录未更新"
+          }
+        }
+      }
+    },
     "Catalogo non aggiornato: %@": {
       "localizations": {
         "ar": {
@@ -5641,6 +5761,46 @@
         }
       }
     },
+    "Con il blocco attivo, all'apertura l'app chiede %@ prima di mostrare i contenuti.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع تفعيل القفل يطلب التطبيق %@ عند الفتح قبل عرض المحتوى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei aktiver Sperre fragt die App beim Öffnen nach %@, bevor Inhalte angezeigt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the lock on, the app asks for %@ before showing its content."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el bloqueo activo, al abrir la app pide %@ antes de mostrar el contenido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec le verrouillage actif, l'app demande %@ à l'ouverture avant d'afficher le contenu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用锁定后，App 在打开时会先要求 %@ 再显示内容。"
+          }
+        }
+      }
+    },
     "Con il blocco attivo, all'avvio l'app chiede %@ (o la password del Mac) prima di mostrare i contenuti.": {
       "localizations": {
         "ar": {
@@ -5757,6 +5917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "启用 iCloud 同步后，服务器配置及其密码（iCloud 钥匙串）会在你的所有设备间共享。"
+          }
+        }
+      }
+    },
+    "Con un iPhone vicino puoi digitare dalla notifica «Tastiera Apple TV» o dettare con Siri.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع وجود iPhone قريب يمكنك الكتابة من إشعار «لوحة مفاتيح Apple TV» أو الإملاء عبر Siri."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem iPhone in der Nähe kannst du über die Mitteilung „Apple TV-Tastatur“ tippen oder mit Siri diktieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an iPhone nearby you can type from the “Apple TV Keyboard” notification or dictate with Siri."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un iPhone cerca puedes escribir desde la notificación «Teclado del Apple TV» o dictar con Siri."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un iPhone à proximité, tapez depuis la notification « Clavier Apple TV » ou dictez avec Siri."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附近有 iPhone 时，可通过“Apple TV 键盘”通知输入或用 Siri 口述。"
           }
         }
       }
@@ -7717,6 +7917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "网页服务器域名"
+          }
+        }
+      }
+    },
+    "Dopo il periodo di inattività scelto (e quando l'app va in background) la connessione al server si chiude per risparmiare batteria e dati, ma i dati restano visibili in stato Offline: la connessione riparte da sola al primo tocco o al ritorno in primo piano.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد فترة الخمول المحددة (وعند انتقال التطبيق إلى الخلفية) يُغلق الاتصال بالخادم لتوفير البطارية والبيانات، لكن البيانات تبقى ظاهرة في وضع عدم الاتصال: يُستأنف الاتصال تلقائيًا عند أول لمسة أو عند العودة إلى المقدمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der gewählten Inaktivitätszeit (und wenn die App in den Hintergrund geht) wird die Serververbindung geschlossen, um Akku und Daten zu sparen; die Daten bleiben jedoch im Offline-Modus sichtbar: Die Verbindung wird beim ersten Tippen oder bei der Rückkehr in den Vordergrund automatisch wiederhergestellt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the chosen idle period (and when the app goes to the background) the server connection is closed to save battery and data, but the data stays visible in Offline mode: the connection resumes by itself at the first tap or when the app returns to the foreground."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras el periodo de inactividad elegido (y cuando la app pasa a segundo plano) la conexión con el servidor se cierra para ahorrar batería y datos, pero los datos siguen visibles en modo Sin conexión: la conexión se reanuda sola al primer toque o al volver a primer plano."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après la période d'inactivité choisie (et quand l'app passe en arrière-plan) la connexion au serveur est fermée pour économiser batterie et données, mais les données restent visibles en mode Hors ligne : la connexion reprend d'elle-même au premier toucher ou au retour au premier plan."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在所选的闲置时间后（以及 App 进入后台时），与服务器的连接会关闭以节省电量和流量，但数据会以离线状态继续显示：首次点按或回到前台时连接会自动恢复。"
           }
         }
       }
@@ -11201,6 +11441,46 @@
         }
       }
     },
+    "Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلوّن لون التطبيق الأزرار والروابط على كل الأجهزة ويغيّر الأيقونة على iPhone وiPad وApple Vision Pro؛ وتبقى الأيقونة الأصلية على Apple Watch (قيد في watchOS)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App-Farbe färbt Tasten und Links auf allen Geräten und ändert das Symbol auf iPhone, iPad und Apple Vision Pro; auf der Apple Watch bleibt das Originalsymbol (watchOS-Einschränkung)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app color tints buttons and links on every device and changes the icon on iPhone, iPad and Apple Vision Pro; Apple Watch keeps the original icon (a watchOS limitation)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El color de la app tiñe botones y enlaces en todos los dispositivos y cambia el icono en iPhone, iPad y Apple Vision Pro; en Apple Watch permanece el icono original (límite de watchOS)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La couleur de l'app teinte boutons et liens sur tous les appareils et change l'icône sur iPhone, iPad et Apple Vision Pro ; l'Apple Watch garde l'icône d'origine (limite de watchOS)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 颜色会为所有设备上的按钮和链接着色，并更改 iPhone、iPad 和 Apple Vision Pro 上的图标；Apple Watch 保留原始图标（watchOS 的限制）。"
+          }
+        }
+      }
+    },
     "Il colore dell'icona vale per iPhone e iPad; su Apple Watch resta l'icona originale.": {
       "localizations": {
         "ar": {
@@ -12201,6 +12481,46 @@
         }
       }
     },
+    "Informazioni": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معلومات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informationen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信息"
+          }
+        }
+      }
+    },
     "Informazioni app": {
       "localizations": {
         "ar": {
@@ -13117,6 +13437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "通知（下载开始与完成、服务器不可达、eD2k/Kad 断开与重连）在“系统设置 → 通知”中管理：点按“通知”一行即可前往。"
+          }
+        }
+      }
+    },
+    "Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono nelle Impostazioni di sistema: la riga Notifiche ti porta lì.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُدار الإشعارات (بدء التنزيلات وإكمالها، وعدم الوصول إلى الخادم، وانقطاع eD2k/Kad وإعادة اتصالهما) في إعدادات النظام: يأخذك صف الإشعارات إلى هناك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen (gestartete und abgeschlossene Downloads, nicht erreichbarer Server, eD2k/Kad-Abbrüche und -Wiederverbindungen) werden in den Systemeinstellungen verwaltet: Die Zeile Mitteilungen führt dich dorthin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications (downloads started and completed, server unreachable, eD2k/Kad drops and reconnections) are managed in the system Settings: the Notifications row takes you there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones (descargas iniciadas y completadas, servidor no accesible, caídas y reconexiones eD2k/Kad) se gestionan en los Ajustes del sistema: la fila Notificaciones te lleva allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications (téléchargements démarrés et terminés, serveur injoignable, coupures et reconnexions eD2k/Kad) se gèrent dans les Réglages du système : la ligne Notifications vous y amène."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知（下载开始与完成、服务器不可达、eD2k/Kad 断开与重连）在系统“设置”中管理：点按“通知”一行即可前往。"
           }
         }
       }
@@ -14681,6 +15041,46 @@
         }
       }
     },
+    "Nessun backup su iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نسخة احتياطية على iCloud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Backup in iCloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No backup on iCloud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna copia en iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sauvegarde sur iCloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 上没有备份"
+          }
+        }
+      }
+    },
     "Nessun backup su iCloud. Attivando la sincronizzazione, i profili server e le loro password (Portachiavi iCloud) saranno condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.": {
       "localizations": {
         "ar": {
@@ -15277,6 +15677,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "未定义类别"
+          }
+        }
+      }
+    },
+    "Nessuna ricerca": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد بحث"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Suche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna búsqueda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune recherche"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未搜索"
           }
         }
       }
@@ -15957,6 +16397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "通知已开启"
+          }
+        }
+      }
+    },
+    "Notifiche disattivate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen deaktiviert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones desactivadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications désactivées"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知已关闭"
           }
         }
       }
@@ -18077,6 +18557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "你也可以稍后在 App 设置的“通知”一行中决定。"
+          }
+        }
+      }
+    },
+    "Quando l'app lascia lo schermo la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola alla riapertura.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند مغادرة التطبيق للشاشة يُغلق الاتصال بالخادم، لكن البيانات تبقى ظاهرة في وضع عدم الاتصال: يُستأنف تلقائيًا عند إعادة الفتح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn die App den Bildschirm verlässt, wird die Serververbindung geschlossen; die Daten bleiben jedoch im Offline-Modus sichtbar: Beim erneuten Öffnen geht es automatisch weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the app leaves the screen the server connection is closed, but the data stays visible in Offline mode: it resumes by itself when the app reopens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando la app sale de la pantalla la conexión con el servidor se cierra, pero los datos siguen visibles en modo Sin conexión: se reanuda sola al reabrirla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand l'app quitte l'écran, la connexion au serveur est fermée, mais les données restent visibles en mode Hors ligne : elle reprend d'elle-même à la réouverture."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 离开屏幕时会关闭与服务器的连接，但数据会以离线状态继续显示：重新打开时自动恢复。"
           }
         }
       }
@@ -21161,6 +21681,46 @@
         }
       }
     },
+    "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحفظ الخادم وكلمة المرور في ملف تعريف الخادم، ومع تفعيل مزامنة iCloud تتم مشاركتهما بين أجهزتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server und Passwort werden im Serverprofil gespeichert und bei aktiver iCloud-Synchronisierung auf deinen Geräten geteilt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server and password are saved in the server profile and, with iCloud sync on, shared across your devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor y la contraseña se guardan en el perfil del servidor y, con la sincronización de iCloud activa, se comparten entre tus dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur et le mot de passe sont enregistrés dans le profil du serveur et, avec la synchronisation iCloud activée, partagés entre vos appareils."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器和密码保存在服务器配置中；开启 iCloud 同步后，会在你的所有设备间共享。"
+          }
+        }
+      }
+    },
     "Server statico": {
       "localizations": {
         "ar": {
@@ -21317,6 +21877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过 iCloud 同步配置"
+          }
+        }
+      }
+    },
+    "Sincronizzazione attiva": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزامنة مفعّلة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisierung aktiv"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync is on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización activa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation activée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步已开启"
           }
         }
       }

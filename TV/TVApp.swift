@@ -122,9 +122,6 @@ struct TVConnectionView: View {
                             .foregroundStyle(.tint)
                         Text("aMule Remote")
                             .font(.largeTitle.bold())
-                        Text("Connessione al server amuled (External Connections)")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -148,8 +145,7 @@ struct TVConnectionView: View {
                                 .foregroundStyle(TVInk.primary(focused == .restore))
                         }
                         .focused($focused, equals: .restore)
-                    } footer: {
-                        Text("Profili trovati sul tuo account iCloud: nessuna digitazione necessaria.")
+                        InfoButton("Profili trovati sul tuo account iCloud: nessuna digitazione necessaria.")
                     }
                 }
 
@@ -194,10 +190,12 @@ struct TVConnectionView: View {
                     .focused($focused, equals: .password)
                     TVToggleRow(title: "Mostra password", icon: showPassword ? "eye.slash" : "eye", isOn: $showPassword)
                     TVToggleRow(title: "Connetti automaticamente all'avvio", icon: "bolt.badge.clock", isOn: $state.autoConnect)
+                    // Spiegazioni dietro «Informazioni» (regola dell'utente del 30/11/2026).
+                    InfoButton("Connessione al server amuled (External Connections)",
+                               "Con un iPhone vicino puoi digitare dalla notifica «Tastiera Apple TV» o dettare con Siri.",
+                               "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.")
                 } header: {
                     Text("Server")
-                } footer: {
-                    Text("Suggerimento: con un iPhone vicino puoi digitare dalla notifica «Tastiera Apple TV» o dettare con Siri. Server e password vengono salvati nel Portachiavi.")
                 }
                 .onChange(of: state.host) { _, _ in state.reloadStoredPassword() }
                 .onChange(of: state.port) { _, _ in state.reloadStoredPassword() }
@@ -231,8 +229,7 @@ struct TVConnectionView: View {
                     }
                     .disabled(state.connecting)
                     .focused($focused, equals: .demo)
-                } footer: {
-                    Text("Esplora l'app con dati di esempio, senza un server (equivale a inserire DEMO come host e DEMO come password).")
+                    InfoButton("Esplora l'app con dati di esempio, senza un server (equivale a inserire DEMO come host e DEMO come password).")
                 }
             }
             .frame(maxWidth: 1100)

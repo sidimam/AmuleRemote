@@ -55,14 +55,13 @@ struct PrefsView: View {
             SwiftUI.Section("Identità") {
                 TextField("Nickname:", text: $state.prefs.nick)
             }
-            SwiftUI.Section("Cartelle sul server") {
+            SwiftUI.Section {
                 TextField("Download completati (Incoming):", text: $state.prefs.dirIncoming)
                     .font(.body.monospaced())
                 TextField("File temporanei (Temp):", text: $state.prefs.dirTemp)
                     .font(.body.monospaced())
-                Text("I percorsi sono quelli visti dal server (nel container Docker). ⚠️ Se cambi la cartella temporanei con download attivi: ferma il container, sposta i file .part nella nuova cartella e poi riavvia, altrimenti i download spariranno dalla coda.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            } header: {
+                InfoHeader("Cartelle sul server", info: InfoButton("I percorsi sono quelli visti dal server (nel container Docker). ⚠️ Se cambi la cartella temporanei con download attivi: ferma il container, sposta i file .part nella nuova cartella e poi riavvia, altrimenti i download spariranno dalla coda."))
             }
             SwiftUI.Section("Cartelle condivise aggiuntive") {
                 if state.prefs.sharedDirs.isEmpty {
@@ -228,11 +227,7 @@ struct PrefsView: View {
                 TextField("Dimensione coda upload:", value: $state.prefs.uploadQueueSize, format: .number)
                 TextField("Keepalive server (secondi):", value: $state.prefs.serverKeepAliveTimeout, format: .number)
             } header: {
-                Text("Parametri avanzati (core)")
-            } footer: {
-                Text("Corrispondono a MaxConnectionsPerFiveSeconds, FileBufferSizePref, QueueSizePref e ServerKeepAliveTimeout in amule.conf. Modificali solo se sai cosa fai.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                InfoHeader("Parametri avanzati (core)", info: InfoButton("Corrispondono a MaxConnectionsPerFiveSeconds, FileBufferSizePref, QueueSizePref e ServerKeepAliveTimeout in amule.conf. Modificali solo se sai cosa fai."))
             }
             SwiftUI.Section("Kademlia") {
                 TextField("URL aggiornamento nodes.dat:", text: $state.prefs.kadUpdateURL)
@@ -255,9 +250,12 @@ struct PrefsView: View {
                 Toggle("Abilita firma in linea (online signature)", isOn: $state.prefs.onlineSigEnabled)
             }
             SwiftUI.Section {
-                Text("Proxy, Interfaccia ed Eventi non sono esposti dal protocollo EC di aMule: non sono configurabili da remoto (nemmeno da aMuleGUI) — vanno impostati nel file amule.conf sul server.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Label("Altre impostazioni solo in amule.conf", systemImage: "doc.text")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    InfoButton("Proxy, Interfaccia ed Eventi non sono esposti dal protocollo EC di aMule: non sono configurabili da remoto (nemmeno da aMuleGUI) — vanno impostati nel file amule.conf sul server.")
+                }
             }
         }
         .formStyle(.grouped)

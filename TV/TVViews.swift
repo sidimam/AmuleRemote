@@ -293,10 +293,7 @@ struct TVAddLinkSheet: View {
     var body: some View {
         VStack(spacing: 28) {
             Text("Aggiungi link eD2k").font(.title2.bold())
-            Text("Incolla o detta il link: con un iPhone vicino puoi usare la notifica «Tastiera Apple TV».")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            InfoButton("Incolla o detta il link: con un iPhone vicino puoi usare la notifica «Tastiera Apple TV».")
             TVTextField(placeholder: "ed2k://|file|…", text: $link, keyboard: .URL, contentType: .URL, returnKey: .done) { add() }
                 .focused($fieldFocused)
                 .frame(maxWidth: 1200)
@@ -416,8 +413,9 @@ struct TVSearchView: View {
                     }
                 } else {
                     Section {
-                        Text("Scrivi il testo nella barra di ricerca e premi Cerca. I risultati già in download sono in rosso, quelli già scaricati in verde.")
+                        Label("Nessuna ricerca", systemImage: "magnifyingglass")
                             .foregroundStyle(.secondary)
+                        InfoButton("Scrivi il testo nella barra di ricerca e premi Cerca. I risultati già in download sono in rosso, quelli già scaricati in verde.")
                     }
                 }
             }
@@ -601,10 +599,10 @@ struct TVSettingsView: View {
                     TVToggleRow(title: "Sincronizza profili con iCloud", icon: "icloud", isOn: Binding(
                         get: { state.iCloudSyncEnabled },
                         set: { state.setCloudSync($0) }))
+                    InfoButton("Quando l'app lascia lo schermo la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola alla riapertura.",
+                               "Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.")
                 } header: {
                     Text("Impostazioni app")
-                } footer: {
-                    Text("Quando l'app lascia lo schermo la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola alla riapertura. Con la sincronizzazione iCloud i profili server e le loro password (Portachiavi iCloud) sono condivisi tra i tuoi dispositivi.")
                 }
                 Section("Connessione") {
                     LabeledContent {
