@@ -225,7 +225,7 @@ struct WalkthroughView: View {
     private func info(for p: Page) -> [Text] {
         switch p.id {
         case "icloud":
-            return [Text("Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi."),
+            return [Text("Attivando la sincronizzazione, profili server e impostazioni viaggiano cifrati nella cartella iCloud dell'app; password e chiave di cifratura stanno nel Portachiavi iCloud, che deve essere attivo su ogni dispositivo. Nessun dato passa da terzi."),
                     Text("Il backup è unico per tutti i tuoi dispositivi. Puoi comunque attivare la sincronizzazione più tardi dalle impostazioni dell'app."),
                     Text("Se su un altro dispositivo la sincronizzazione è già attiva, controlla che questo usi lo stesso account iCloud e cerca di nuovo. Puoi attivarla anche più tardi dalle impostazioni dell'app."),
                     Text("Al primo avvio iCloud può impiegare qualche secondo a consegnare i dati.")]

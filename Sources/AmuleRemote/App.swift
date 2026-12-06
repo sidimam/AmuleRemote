@@ -335,6 +335,7 @@ struct ConnectionView: View {
                 TextField("Host / IP del server:", text: $state.host, prompt: Text("es. unraid.local o 192.168.1.10"))
                 TextField("Porta EC:", value: $state.port, format: .number.grouping(.never))
                 PasswordField("Password:", text: $state.password)
+                PublicHostWarning()
                 Toggle("Connetti automaticamente all'avvio", isOn: $state.autoConnect)
             }
             .formStyle(.grouped)

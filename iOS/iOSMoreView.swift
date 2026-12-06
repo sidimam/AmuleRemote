@@ -95,6 +95,7 @@ struct iOSMoreView: View {
                         Label("Sincronizza profili con iCloud", systemImage: "icloud")
                     }
                     .disabled(!CloudSync.isAvailable)
+                    CloudKeyMissingRow()
                     NotificationsSettingsRow()
                     Toggle(isOn: Binding(
                         get: { state.biometricLockEnabled },
@@ -106,7 +107,7 @@ struct iOSMoreView: View {
                 } header: {
                     InfoHeader("Impostazioni app", info: InfoButton(texts: [
                         Text("Dopo il periodo di inattività scelto (e quando l'app va in background) la connessione al server si chiude per risparmiare batteria e dati, ma i dati restano visibili in stato Offline: la connessione riparte da sola al primo tocco o al ritorno in primo piano."),
-                        Text("Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi."),
+                        Text("Attivando la sincronizzazione, profili server e impostazioni viaggiano cifrati nella cartella iCloud dell'app; password e chiave di cifratura stanno nel Portachiavi iCloud, che deve essere attivo su ogni dispositivo. Nessun dato passa da terzi."),
                         Text("Le notifiche (download avviati e completati, server non raggiungibile, cadute e riconnessioni eD2k/Kad) si gestiscono nelle Impostazioni di sistema: la riga Notifiche ti porta lì."),
                         Text("Con il blocco attivo, all'apertura l'app chiede \(BiometricAuth.biometryLabel) prima di mostrare i contenuti."),
                         Text("Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS).")]))

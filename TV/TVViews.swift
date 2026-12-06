@@ -599,8 +599,9 @@ struct TVSettingsView: View {
                     TVToggleRow(title: "Sincronizza profili con iCloud", icon: "icloud", isOn: Binding(
                         get: { state.iCloudSyncEnabled },
                         set: { state.setCloudSync($0) }))
+                    CloudKeyMissingRow()
                     InfoButton("Quando l'app lascia lo schermo la connessione al server si chiude, ma i dati restano visibili in stato Offline: riparte da sola alla riapertura.",
-                               "Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.")
+                               "Attivando la sincronizzazione, profili server e impostazioni viaggiano cifrati nella cartella iCloud dell'app; password e chiave di cifratura stanno nel Portachiavi iCloud, che deve essere attivo su ogni dispositivo. Nessun dato passa da terzi.")
                 } header: {
                     Text("Impostazioni app")
                 }

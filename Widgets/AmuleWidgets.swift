@@ -171,6 +171,8 @@ struct SpeedWidget: Widget {
 // MARK: - Controlli (Centro di Controllo, tasto Azione)
 
 struct WidgetPauseAllIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Metti in pausa tutti i download"
     static let description = IntentDescription("Mette in pausa tutti i download del server aMule.")
     func perform() async throws -> some IntentResult {
@@ -186,6 +188,8 @@ struct WidgetPauseAllIntent: AppIntent {
 }
 
 struct WidgetResumeAllIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Riprendi tutti i download"
     static let description = IntentDescription("Riprende tutti i download in pausa del server aMule.")
     func perform() async throws -> some IntentResult {

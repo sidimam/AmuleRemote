@@ -188,12 +188,13 @@ struct TVConnectionView: View {
                         if !state.host.isEmpty && !state.password.isEmpty { Task { await state.connect() } }
                     }
                     .focused($focused, equals: .password)
+                    PublicHostWarning()
                     TVToggleRow(title: "Mostra password", icon: showPassword ? "eye.slash" : "eye", isOn: $showPassword)
                     TVToggleRow(title: "Connetti automaticamente all'avvio", icon: "bolt.badge.clock", isOn: $state.autoConnect)
                     // Spiegazioni dietro «Informazioni» (regola dell'utente del 30/11/2026).
                     InfoButton("Connessione al server amuled (External Connections)",
                                "Con un iPhone vicino puoi digitare dalla notifica «Tastiera Apple TV» o dettare con Siri.",
-                               "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.")
+                               "Il profilo server resta sul dispositivo e la password nel Portachiavi; con la sincronizzazione iCloud attiva arrivano, cifrati, su tutti i tuoi dispositivi.")
                 } header: {
                     Text("Server")
                 }

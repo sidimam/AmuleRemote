@@ -146,6 +146,8 @@ struct AmuleDownloadStatusIntent: AppIntent {
 // MARK: - Download
 
 struct AmulePauseAllIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Metti in pausa i download"
     static let description = IntentDescription("Mette in pausa tutti i download attivi sul server aMule.")
 
@@ -164,6 +166,8 @@ struct AmulePauseAllIntent: AppIntent {
 }
 
 struct AmuleResumeAllIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Riprendi i download"
     static let description = IntentDescription("Riprende tutti i download in pausa sul server aMule.")
 
@@ -182,6 +186,8 @@ struct AmuleResumeAllIntent: AppIntent {
 }
 
 struct AmulePauseDownloadIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Metti in pausa un download"
     static let description = IntentDescription("Mette in pausa il download il cui nome contiene il testo indicato.")
 
@@ -199,6 +205,8 @@ struct AmulePauseDownloadIntent: AppIntent {
 }
 
 struct AmuleResumeDownloadIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Riprendi un download"
     static let description = IntentDescription("Riprende il download il cui nome contiene il testo indicato.")
 
@@ -216,6 +224,8 @@ struct AmuleResumeDownloadIntent: AppIntent {
 }
 
 struct AmuleSetPriorityIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Imposta la priorità di un download"
     static let description = IntentDescription("Cambia la priorità (bassa, normale, alta, automatica) del download il cui nome contiene il testo indicato.")
 
@@ -252,6 +262,8 @@ enum DownloadPriorityChoice: String, AppEnum {
 }
 
 struct AmuleClearCompletedIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Rimuovi i download completati"
     static let description = IntentDescription("Toglie dalla coda del server aMule i file già completati.")
 
@@ -264,6 +276,8 @@ struct AmuleClearCompletedIntent: AppIntent {
 }
 
 struct AmuleAddLinkIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Aggiungi link eD2k"
     static let description = IntentDescription("Accoda uno o più link ed2k:// sul server aMule (anche un testo che li contiene).")
 
@@ -343,6 +357,8 @@ struct AmuleSearchIntent: AppIntent {
 // MARK: - Reti
 
 struct AmuleServerConnectIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Connetti aMule alla rete eD2k"
     static let description = IntentDescription("Chiede al server aMule di connettersi a un server eD2k (connessione automatica).")
 
@@ -353,6 +369,8 @@ struct AmuleServerConnectIntent: AppIntent {
 }
 
 struct AmuleServerDisconnectIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Disconnetti aMule dalla rete eD2k"
     static let description = IntentDescription("Disconnette il server aMule dal server eD2k corrente.")
 
@@ -363,6 +381,8 @@ struct AmuleServerDisconnectIntent: AppIntent {
 }
 
 struct AmuleKadIntent: AppIntent {
+    /// Modifica lo stato del server: col dispositivo bloccato chiede prima lo sblocco.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Avvia o ferma la rete Kad"
     static let description = IntentDescription("Avvia o ferma la rete Kademlia sul server aMule.")
 

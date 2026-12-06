@@ -33,7 +33,28 @@ final class AppState: ObservableObject {
     // Connection settings. Backed by UserDefaults manually (not @AppStorage):
     // @AppStorage inside an ObservableObject does not fire objectWillChange,
     // which left bound controls like the idle-timeout Picker "stuck".
-    @Published var host: String { didSet { UserDefaults.standard.set(host, forKey: "host") } }
+    @Published var host: String {
+        didSet {
+            UserDefaults.standard.set(host, forKey: "host")
+            if host != oldValue { refreshHostExposure() }
+        }
+    }
+    /// L'host corrente è raggiungibile da Internet (EC non è cifrato: avviso dietro la (i)).
+    @Published var hostIsPublic = false
+    private var hostExposureTask: Task<Void, Never>?
+
+    /// Ricalcola `hostIsPublic` (con una piccola attesa: non risolvere il DNS a ogni tasto).
+    func refreshHostExposure() {
+        hostExposureTask?.cancel()
+        let h = host
+        hostExposureTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard !Task.isCancelled else { return }
+            let v = await HostExposure.isPublic(h)
+            guard !Task.isCancelled else { return }
+            await MainActor.run { if self?.hostIsPublic != v { self?.hostIsPublic = v } }
+        }
+    }
     @Published var port: Int { didSet { UserDefaults.standard.set(port, forKey: "port") } }
     @Published var autoConnect: Bool { didSet { UserDefaults.standard.set(autoConnect, forKey: "autoConnect") } }
     // Auto-disconnect after this many seconds of inactivity (0 = disabled).
@@ -57,6 +78,9 @@ final class AppState: ObservableObject {
     @Published var iCloudSyncEnabled: Bool { didSet { UserDefaults.standard.set(iCloudSyncEnabled, forKey: CloudSync.enabledKey) } }
     /// Profili trovati su iCloud da un dispositivo senza profili (banner "Ripristina").
     @Published var cloudProfilesAvailable = 0
+    /// Su iCloud c'è una configurazione cifrata ma la chiave del Portachiavi
+    /// iCloud non è (ancora) su questo dispositivo.
+    @Published var iCloudKeyMissing = false
 
     // Aspetto: chiaro / scuro / sistema.
     @Published var themeMode: ThemeMode {
@@ -210,6 +234,29 @@ final class AppState: ObservableObject {
             defaults.set(99, forKey: "walkthroughVersion")
             Keychain.savePassword(seedArgs[i + 3], account: legacy.address, synchronizable: false)
         }
+        if seedArgs.contains("-cloudSelfTest") {
+            let report = CloudSync.selfTest()
+            print(report)
+            try? report.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("cloudSelfTest.txt"), atomically: true, encoding: .utf8)
+            exit(0)
+        }
+        // Collaudo della migrazione 1.5.2 → 1.5.3: `-seedPlaintextProfile <host> <porta> <password>`
+        // scrive i profili come le 1.5.1/1.5.2 (password in chiaro negli
+        // UserDefaults, niente Portachiavi); al lancio successivo, senza
+        // argomento, la password deve stare solo nel Portachiavi.
+        if let i = seedArgs.firstIndex(of: "-seedPlaintextProfile"), i + 3 < seedArgs.count, let sp = Int(seedArgs[i + 2]) {
+            let old = ServerProfile(name: "Plaintext test", host: seedArgs[i + 1], port: sp, updatedAt: Date(),
+                                    password: seedArgs[i + 3], secretsModifiedAt: Date())
+            let enc = JSONEncoder()
+            enc.userInfo[ServerProfile.keepSecretsKey] = Set([old.id])
+            defaults.set(try? enc.encode([old]), forKey: "serverProfiles")
+            ProfileStore.defaultID = old.id
+            defaults.set(old.host, forKey: "host")
+            defaults.set(sp, forKey: "port")
+            defaults.set(99, forKey: "walkthroughVersion")
+            Keychain.deletePassword(account: old.address)
+            exit(0)
+        }
         #endif
         host = defaults.string(forKey: "host") ?? ""
         port = defaults.object(forKey: "port") as? Int ?? 4712
@@ -236,8 +283,8 @@ final class AppState: ObservableObject {
             profiles = [p]
             defaultProfileID = p.id
         }
-        // 1.5.1: le password passano dal Portachiavi al profilo (una volta sola
-        // per profilo; le voci storiche restano per le versioni precedenti).
+        // Voci storiche del Portachiavi (build ≤ 1.5): la password torna nel
+        // profilo in memoria; dalla 1.5.3 resta comunque solo nel Portachiavi.
         profiles = Self.importLegacyPasswords(profiles)
         // All'avvio comanda il profilo predefinito, se esiste.
         if let def = profiles.first(where: { $0.id == defaultProfileID }) {
@@ -278,6 +325,7 @@ final class AppState: ObservableObject {
         }
         // iCloud: osserva i cambiamenti (e propone il ripristino sui dispositivi nuovi).
         startCloudSync()
+        refreshHostExposure()
         // Walkthrough: SOLO al primo avvio di un'installazione nuova (nessun
         // server configurato e nessun profilo), mai dopo un aggiornamento di
         // un'app già configurata (regola dell'utente, 21 ott 2026): chi ha già

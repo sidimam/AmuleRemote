@@ -6,6 +6,20 @@
 	<string>X5SR67A8AL.com.sdimambro.amule-remote</string>
 	<key>com.apple.developer.team-identifier</key>
 	<string>X5SR67A8AL</string>
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.com.sdimambro.amule-remote</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudDocuments</string>
+	</array>
+	<key>com.apple.developer.ubiquity-container-identifiers</key>
+	<array>
+		<string>iCloud.com.sdimambro.amule-remote</string>
+	</array>
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>X5SR67A8AL.com.sdimambro.amule-remote-ios</string>
 	<key>keychain-access-groups</key>

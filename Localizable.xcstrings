@@ -3161,42 +3161,42 @@
         }
       }
     },
-    "Attivando la sincronizzazione, i profili server e le loro password sono condivisi tra tutti i tuoi dispositivi tramite il tuo account iCloud: nessun dato passa da terzi.": {
+    "Attivando la sincronizzazione, profili server e impostazioni viaggiano cifrati nella cartella iCloud dell'app; password e chiave di cifratura stanno nel Portachiavi iCloud, che deve essere attivo su ogni dispositivo. Nessun dato passa da terzi.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عند تفعيل المزامنة تتم مشاركة ملفات تعريف الخادم وكلمات مرورها بين كل أجهزتك عبر حساب iCloud: لا تمر أي بيانات عبر جهات خارجية."
+            "value": "عند تفعيل المزامنة تنتقل ملفات تعريف الخوادم والإعدادات مشفّرة في مجلد iCloud الخاص بالتطبيق؛ وتبقى كلمات السر ومفتاح التشفير في سلسلة مفاتيح iCloud، التي يجب تفعيلها على كل جهاز. لا تمر أي بيانات عبر أطراف ثالثة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit aktiver Synchronisierung werden die Serverprofile und ihre Passwörter über deinen iCloud-Account auf allen deinen Geräten geteilt: Keine Daten laufen über Dritte."
+            "value": "Mit aktivierter Synchronisierung werden Serverprofile und Einstellungen verschlüsselt im iCloud-Ordner der App übertragen; Passwörter und der Schlüssel liegen im iCloud-Schlüsselbund, der auf jedem Gerät aktiviert sein muss. Keine Daten gehen über Dritte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With sync on, your server profiles and their passwords are shared across all your devices through your iCloud account: no data goes through third parties."
+            "value": "With sync on, server profiles and settings travel encrypted in the app's iCloud folder; passwords and the encryption key live in iCloud Keychain, which must be on for every device. No data goes through third parties."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con la sincronización activa, los perfiles de servidor y sus contraseñas se comparten entre todos tus dispositivos a través de tu cuenta de iCloud: ningún dato pasa por terceros."
+            "value": "Con la sincronización activada, los perfiles de servidor y los ajustes viajan cifrados en la carpeta de iCloud de la app; las contraseñas y la clave de cifrado están en el Llavero de iCloud, que debe estar activado en cada dispositivo. Ningún dato pasa por terceros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec la synchronisation activée, les profils de serveur et leurs mots de passe sont partagés entre tous vos appareils via votre compte iCloud : aucune donnée ne passe par des tiers."
+            "value": "Avec la synchronisation activée, les profils de serveur et les réglages voyagent chiffrés dans le dossier iCloud de l'app ; les mots de passe et la clé de chiffrement sont dans le trousseau iCloud, qui doit être activé sur chaque appareil. Aucune donnée ne passe par des tiers."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启同步后，服务器配置及其密码会通过你的 iCloud 账户在所有设备间共享：数据不经过任何第三方。"
+            "value": "开启同步后，服务器配置文件和设置会加密存放在 App 的 iCloud 文件夹中；密码和加密密钥保存在 iCloud 钥匙串中，每台设备都需要开启它。数据不会经过第三方。"
           }
         }
       }
@@ -6361,6 +6361,46 @@
         }
       }
     },
+    "Connessione non cifrata": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال غير مشفّر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unverschlüsselte Verbindung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unencrypted connection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión sin cifrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion non chiffrée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未加密的连接"
+          }
+        }
+      }
+    },
     "Connessione remota a un server amuled (External Connections)": {
       "localizations": {
         "ar": {
@@ -6961,6 +7001,46 @@
         }
       }
     },
+    "Controlla che il Portachiavi iCloud sia attivo (Impostazioni › il tuo nome › iCloud › Password e Portachiavi) e attendi qualche minuto.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّق من تفعيل سلسلة مفاتيح iCloud (الإعدادات › اسمك › iCloud › كلمات السر وسلسلة المفاتيح) وانتظر بضع دقائق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, ob der iCloud-Schlüsselbund aktiviert ist (Einstellungen › dein Name › iCloud › Passwörter und Schlüsselbund), und warte ein paar Minuten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that iCloud Keychain is on (Settings › your name › iCloud › Passwords and Keychain) and wait a few minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que el Llavero de iCloud esté activado (Ajustes › tu nombre › iCloud › Contraseñas y Llavero) y espera unos minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que le trousseau iCloud est activé (Réglages › votre nom › iCloud › Mots de passe et trousseau) et patientez quelques minutes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请确认 iCloud 钥匙串已开启（设置 › 你的姓名 › iCloud › 密码与钥匙串），然后等待几分钟。"
+          }
+        }
+      }
+    },
     "Controlla spazio libero": {
       "localizations": {
         "ar": {
@@ -7277,6 +7357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "演示（示例数据）"
+          }
+        }
+      }
+    },
+    "Da fuori casa è più sicuro collegarsi con una VPN verso la propria rete e usare l'indirizzo locale del server.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج المنزل من الأسلم الاتصال عبر VPN بشبكتك واستخدام العنوان المحلي للخادم."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs ist es sicherer, sich per VPN mit dem eigenen Netzwerk zu verbinden und die lokale Adresse des Servers zu verwenden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home it is safer to connect through a VPN to your own network and use the server's local address."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de casa es más seguro conectarse con una VPN a tu propia red y usar la dirección local del servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors de chez vous, il est plus sûr de vous connecter à votre réseau via un VPN et d'utiliser l'adresse locale du serveur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在外时，更安全的做法是通过 VPN 连接到自己的网络，并使用服务器的本地地址。"
           }
         }
       }
@@ -11721,6 +11841,46 @@
         }
       }
     },
+    "Il profilo server resta sul dispositivo e la password nel Portachiavi; con la sincronizzazione iCloud attiva arrivano, cifrati, su tutti i tuoi dispositivi.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى ملف تعريف الخادم على الجهاز وكلمة السر في سلسلة المفاتيح؛ ومع تفعيل مزامنة iCloud تصل مشفّرة إلى جميع أجهزتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Serverprofil bleibt auf dem Gerät und das Passwort im Schlüsselbund; mit aktivierter iCloud-Synchronisierung gelangen beide verschlüsselt auf alle deine Geräte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server profile stays on the device and the password in the Keychain; with iCloud sync on they reach all your devices, encrypted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El perfil del servidor se queda en el dispositivo y la contraseña en el Llavero; con la sincronización de iCloud activada llegan, cifrados, a todos tus dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le profil du serveur reste sur l'appareil et le mot de passe dans le trousseau ; avec la synchronisation iCloud activée, ils arrivent chiffrés sur tous vos appareils."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器配置文件保存在设备上，密码保存在钥匙串中；开启 iCloud 同步后，它们会以加密方式同步到你的所有设备。"
+          }
+        }
+      }
+    },
     "Il sito ha risposto con l'errore HTTP %lld.": {
       "localizations": {
         "ar": {
@@ -12117,6 +12277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "高级设置"
+          }
+        }
+      }
+    },
+    "In attesa del Portachiavi iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار سلسلة مفاتيح iCloud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf den iCloud-Schlüsselbund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for iCloud Keychain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al Llavero de iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente du trousseau iCloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 iCloud 钥匙串"
           }
         }
       }
@@ -18681,6 +18881,46 @@
         }
       }
     },
+    "Questo server è raggiungibile da Internet e il protocollo EC di aMule non è cifrato: chi intercetta il traffico vede i dati e può tentare di indovinare la password.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن الوصول إلى هذا الخادم من الإنترنت وبروتوكول EC في aMule غير مشفّر: من يعترض حركة البيانات يرى البيانات ويمكنه محاولة تخمين كلمة السر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Server ist aus dem Internet erreichbar und das EC-Protokoll von aMule ist nicht verschlüsselt: Wer den Datenverkehr abfängt, sieht die Daten und kann versuchen, das Passwort zu erraten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This server can be reached from the Internet and aMule's EC protocol is not encrypted: anyone who intercepts the traffic sees the data and can try to guess the password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servidor es accesible desde Internet y el protocolo EC de aMule no está cifrado: quien intercepte el tráfico ve los datos y puede intentar adivinar la contraseña."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur est joignable depuis Internet et le protocole EC d'aMule n'est pas chiffré : quiconque intercepte le trafic voit les données et peut tenter de deviner le mot de passe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此服务器可从互联网访问，而 aMule 的 EC 协议未加密：截获流量的人可以看到数据并尝试猜测密码。"
+          }
+        }
+      }
+    },
     "Raggiungibile · %lld server": {
       "localizations": {
         "ar": {
@@ -21681,46 +21921,6 @@
         }
       }
     },
-    "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحفظ الخادم وكلمة المرور في ملف تعريف الخادم، ومع تفعيل مزامنة iCloud تتم مشاركتهما بين أجهزتك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server und Passwort werden im Serverprofil gespeichert und bei aktiver iCloud-Synchronisierung auf deinen Geräten geteilt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server and password are saved in the server profile and, with iCloud sync on, shared across your devices."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El servidor y la contraseña se guardan en el perfil del servidor y, con la sincronización de iCloud activa, se comparten entre tus dispositivos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur et le mot de passe sont enregistrés dans le profil du serveur et, avec la synchronisation iCloud activée, partagés entre vos appareils."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "服务器和密码保存在服务器配置中；开启 iCloud 同步后，会在你的所有设备间共享。"
-          }
-        }
-      }
-    },
     "Server statico": {
       "localizations": {
         "ar": {
@@ -22517,6 +22717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "某个下载的状态"
+          }
+        }
+      }
+    },
+    "Su iCloud c'è una configurazione cifrata, ma la chiave per aprirla non è ancora arrivata su questo dispositivo.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوجد على iCloud إعداد مشفّر، لكن مفتاح فتحه لم يصل بعد إلى هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In iCloud liegt eine verschlüsselte Konfiguration, aber der Schlüssel zum Öffnen ist noch nicht auf diesem Gerät angekommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is an encrypted configuration on iCloud, but the key to open it has not reached this device yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En iCloud hay una configuración cifrada, pero la clave para abrirla aún no ha llegado a este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une configuration chiffrée se trouve sur iCloud, mais la clé pour l'ouvrir n'est pas encore arrivée sur cet appareil."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 上有一份加密的配置，但用于打开它的密钥尚未到达此设备。"
           }
         }
       }

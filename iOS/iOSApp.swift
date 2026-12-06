@@ -210,7 +210,7 @@ struct iOSConnectionView: View {
                             Text("aMule Remote")
                                 .font(.title2.bold())
                             InfoButton("Connessione al server amuled (External Connections)",
-                                       "Server e password vengono salvati nel profilo server e, con la sincronizzazione iCloud attiva, condivisi tra i tuoi dispositivi.")
+                                       "Il profilo server resta sul dispositivo e la password nel Portachiavi; con la sincronizzazione iCloud attiva arrivano, cifrati, su tutti i tuoi dispositivi.")
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -270,6 +270,7 @@ struct iOSConnectionView: View {
                     TextField("Porta EC", value: $state.port, format: .number.grouping(.never))
                         .keyboardType(.numberPad)
                     PasswordField("Password", text: $state.password)
+                    PublicHostWarning()
                 }
                 .onChange(of: state.host) { _, _ in state.reloadStoredPassword() }
                 .onChange(of: state.port) { _, _ in state.reloadStoredPassword() }

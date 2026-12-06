@@ -1,21 +1,41 @@
 import Foundation
 import Security
+import CryptoKit
 
-/// Sincronizzazione dei profili server tra i dispositivi dell'utente tramite
-/// iCloud (opzionale, spenta di default):
-///  - l'elenco dei profili, il profilo predefinito e le cancellazioni viaggiano
-///    nell'iCloud Key-Value Storage (NSUbiquitousKeyValueStore);
-///  - dalla 1.5.1 la password fa parte del profilo e viaggia con lui: dentro
-///    `profiles.v1` e, a parte, in `credentials.v1` (id → password), che le
-///    build ≤ 1.5 non conoscono e quindi non riscrivono: se una di quelle
-///    ripubblica `profiles.v1` senza password, le credenziali non si perdono.
+/// Sincronizzazione dei profili server e delle impostazioni tra i dispositivi
+/// dell'utente tramite iCloud (opzionale, spenta di default).
+///
+/// Dalla 1.5.3 (audit di sicurezza del 5/12/2026, richiesta di Simone: «la
+/// configurazione deve essere encrypted su cartella iCloud sincronizzata +
+/// password su iCloud password»):
+///  - profili (senza password), predefinito, cancellazioni e impostazioni
+///    formano un unico documento JSON cifrato con AES-GCM a 256 bit
+///    (`ConfigCrypto`), salvato come file nella cartella iCloud dell'app
+///    (contenitore `iCloud.com.sdimambro.amule-remote`, `Config/amule-config.enc`);
+///  - la stessa busta cifrata va anche nel KVS (`config.enc.v1`): Apple TV non
+///    ha cartelle iCloud e legge solo quella. Nel KVS non c'è più nulla in chiaro;
+///  - la chiave sta nel Portachiavi iCloud (voce sincronizzata nel gruppo
+///    condiviso, `ConfigKeyStore`), le password EC pure (`Keychain`): chi non ha
+///    il Portachiavi iCloud attivo non può decifrare la configurazione altrui;
+///  - le 1.5.1/1.5.2 scrivevano tutto in chiaro nel KVS (`profiles.v1`,
+///    `credentials.v1`, `settings.v1`…): se non esiste ancora un documento
+///    cifrato `pull()` legge quei dati una volta, il primo `push()` li cifra e
+///    cancella le chiavi vecchie. I dispositivi non aggiornati smettono di
+///    sincronizzare finché non passano alla 1.5.3.
 /// Nessun dato passa per server di terzi: solo l'account iCloud dell'utente.
 enum CloudSync {
     static let enabledKey = KeychainSyncPolicy.enabledKey
-    private static let profilesKey = "profiles.v1"
-    private static let defaultKey = "defaultProfile.v1"
-    private static let deletedKey = "deletedProfiles.v1"
-    private static let credentialsKey = "credentials.v1"
+    static let containerID = "iCloud.com.sdimambro.amule-remote"
+    private static let blobKey = "config.enc.v1"
+    // Chiavi in chiaro delle 1.5–1.5.2 (solo lettura per la migrazione, poi cancellate).
+    private static let legacyProfilesKey = "profiles.v1"
+    private static let legacyDefaultKey = "defaultProfile.v1"
+    private static let legacyDeletedKey = "deletedProfiles.v1"
+    private static let legacyCredentialsKey = "credentials.v1"
+    private static let legacySettingsKey = "settings.v1"
+    private static var legacyKeys: [String] {
+        [legacyProfilesKey, legacyDefaultKey, legacyDeletedKey, legacyCredentialsKey, legacySettingsKey]
+    }
 
     struct Credentials: Codable, Equatable {
         var password: String
@@ -40,38 +60,162 @@ enum CloudSync {
         var deleted: Set<UUID>
     }
 
-    private static var store: NSUbiquitousKeyValueStore { .default }
-
-    /// Scrive lo stato locale su iCloud.
-    static func push(_ payload: Payload) {
-        guard isAvailable else { return }
-        if let data = try? JSONEncoder().encode(payload.profiles) {
-            store.set(data, forKey: profilesKey)
-        }
-        var creds: [String: Credentials] = [:]
-        for p in payload.profiles where p.hasPassword {
-            creds[p.id.uuidString] = Credentials(password: p.password ?? "", modifiedAt: p.secretsModifiedAt)
-        }
-        if let data = try? JSONEncoder().encode(creds) {
-            store.set(data, forKey: credentialsKey)
-        }
-        if let id = payload.defaultID {
-            store.set(id.uuidString, forKey: defaultKey)
-        } else {
-            store.removeObject(forKey: defaultKey)
-        }
-        store.set(payload.deleted.map(\.uuidString), forKey: deletedKey)
-        store.synchronize()
+    struct Settings: Codable, Equatable {
+        var themeMode: String
+        var appLanguage: String
+        var idleTimeout: Int
+        var iconColor: String
+        var updatedAt: Date
     }
 
-    /// Legge lo stato presente su iCloud (nil se non c'è nulla).
+    /// Il documento che viaggia cifrato. `ServerProfile` lo codifica senza password.
+    struct Document: Codable {
+        var profiles: [ServerProfile] = []
+        var defaultID: UUID?
+        var deleted: [UUID] = []
+        var settings: Settings?
+        var savedAt: Date = .now
+    }
+
+    /// Esito della lettura da iCloud.
+    enum ReadResult {
+        case none               // nessun documento cifrato
+        case document(Document)
+        case locked             // c'è, ma la chiave del Portachiavi iCloud non lo apre (ancora)
+    }
+
+    private static var store: NSUbiquitousKeyValueStore { .default }
+
+    /// Notifica di cambiamento arrivato da un altro dispositivo (KVS o cartella iCloud).
+    static let changeNotification = Notification.Name("AmuleCloudConfigChanged")
+
+    /// True quando su iCloud c'è una configurazione cifrata che questo
+    /// dispositivo non riesce ad aprire: manca la chiave del Portachiavi iCloud.
+    static var isLocked: Bool { if case .locked = read() { return true }; return false }
+
+    // MARK: Avvio
+
+    private static var started = false
+
+    /// Osserva il KVS e la cartella iCloud; ogni cambiamento diventa `changeNotification`.
+    static func start() {
+        guard isAvailable, !started else { return }
+        started = true
+        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                                               object: NSUbiquitousKeyValueStore.default, queue: .main) { _ in
+            NotificationCenter.default.post(name: changeNotification, object: nil)
+        }
+        store.synchronize()
+        CloudFolder.shared.start {
+            NotificationCenter.default.post(name: changeNotification, object: nil)
+        }
+    }
+
+    // MARK: Lettura e scrittura del documento
+
+    /// Il documento più recente fra il file nella cartella iCloud e la copia nel KVS.
+    static func read() -> ReadResult {
+        guard isAvailable else { return .none }
+        let envelopes = [CloudFolder.shared.read(), store.data(forKey: blobKey)].compactMap { $0 }
+        guard !envelopes.isEmpty else { return .none }
+        guard let key = ConfigKeyStore.load() else { return .locked }
+        let docs = envelopes.compactMap { env -> Document? in
+            guard let plain = try? ConfigCrypto.open(env, key: key) else { return nil }
+            return try? JSONDecoder().decode(Document.self, from: plain)
+        }
+        guard let newest = docs.max(by: { $0.savedAt < $1.savedAt }) else { return .locked }
+        return .document(newest)
+    }
+
+    /// Cifra e scrive il documento nella cartella iCloud e nel KVS; poi
+    /// cancella i dati in chiaro delle versioni precedenti. Non scrive nulla se
+    /// su iCloud c'è già una configurazione che non sappiamo aprire.
+    @discardableResult
+    private static func write(_ doc: Document) -> Bool {
+        guard isAvailable else { return false }
+        let key: SymmetricKey
+        if let k = ConfigKeyStore.load() {
+            key = k
+        } else {
+            // Chiave nuova solo se su iCloud non c'è una configurazione cifrata
+            // con un'altra chiave (arriverà dal Portachiavi iCloud).
+            if case .locked = read() { return false }
+            guard let k = ConfigKeyStore.create() else { return false }
+            key = k
+        }
+        var d = doc
+        d.savedAt = .now
+        guard let plain = try? JSONEncoder().encode(d),
+              let env = try? ConfigCrypto.seal(plain, key: key) else { return false }
+        store.set(env, forKey: blobKey)
+        for k in legacyKeys { store.removeObject(forKey: k) }
+        store.synchronize()
+        CloudFolder.shared.write(env)
+        return true
+    }
+
+    private static func currentDocument() -> Document? {
+        switch read() {
+        case .document(let d): return d
+        case .none: return Document()
+        case .locked: return nil
+        }
+    }
+
+    /// Scrive lo stato locale su iCloud (le impostazioni già presenti restano).
+    static func push(_ payload: Payload) {
+        guard var doc = currentDocument() else { return }
+        if doc.settings == nil { doc.settings = legacySettings() }
+        doc.profiles = payload.profiles
+        doc.defaultID = payload.defaultID
+        doc.deleted = Array(payload.deleted)
+        write(doc)
+    }
+
+    /// Legge lo stato presente su iCloud (nil se non c'è nulla o se è cifrato
+    /// con una chiave non ancora arrivata).
     static func pull() -> Payload? {
         guard isAvailable else { return nil }
+        switch read() {
+        case .document(let d):
+            return Payload(profiles: d.profiles, defaultID: d.defaultID, deleted: Set(d.deleted))
+        case .locked:
+            return nil
+        case .none:
+            return legacyPull()
+        }
+    }
+
+    static func pushSettings(_ settings: Settings) {
+        guard var doc = currentDocument() else { return }
+        if doc.profiles.isEmpty, let legacy = legacyPull() {
+            // Primo documento: porta con sé anche i profili delle versioni precedenti.
+            doc.profiles = legacy.profiles.map { $0.withoutSecrets }
+            doc.defaultID = legacy.defaultID
+            doc.deleted = Array(legacy.deleted)
+        }
+        doc.settings = settings
+        write(doc)
+    }
+
+    static func pullSettings() -> Settings? {
+        guard isAvailable else { return nil }
+        switch read() {
+        case .document(let d): return d.settings
+        case .locked: return nil
+        case .none: return legacySettings()
+        }
+    }
+
+    // MARK: Dati in chiaro delle 1.5–1.5.2 (solo migrazione)
+
+    private static func legacyPull() -> Payload? {
         store.synchronize()
-        guard let data = store.data(forKey: profilesKey),
+        guard let data = store.data(forKey: legacyProfilesKey),
               var profiles = try? JSONDecoder().decode([ServerProfile].self, from: data) else { return nil }
-        // Credenziali a parte: vince la più recente fra profilo e mappa.
-        if let cdata = store.data(forKey: credentialsKey),
+        // Password in chiaro: si importano (finiscono nel Portachiavi con il
+        // salvataggio dei profili) e il primo push le cancella dal KVS.
+        if let cdata = store.data(forKey: legacyCredentialsKey),
            let creds = try? JSONDecoder().decode([String: Credentials].self, from: cdata) {
             for i in profiles.indices {
                 guard let c = creds[profiles[i].id.uuidString], !c.password.isEmpty else { continue }
@@ -81,37 +225,195 @@ enum CloudSync {
                 profiles[i] = profiles[i].mergingSecrets(from: withCred)
             }
         }
-        let defaultID = store.string(forKey: defaultKey).flatMap(UUID.init(uuidString:))
-        let deleted = Set((store.array(forKey: deletedKey) as? [String] ?? []).compactMap(UUID.init(uuidString:)))
+        let defaultID = store.string(forKey: legacyDefaultKey).flatMap(UUID.init(uuidString:))
+        let deleted = Set((store.array(forKey: legacyDeletedKey) as? [String] ?? []).compactMap(UUID.init(uuidString:)))
         return Payload(profiles: profiles, defaultID: defaultID, deleted: deleted)
     }
 
-    // MARK: Impostazioni dell'app (dalla 1.5): aspetto, lingua, timeout offline, colore.
-
-    private static let settingsKey = "settings.v1"
-
-    struct Settings: Codable, Equatable {
-        var themeMode: String
-        var appLanguage: String
-        var idleTimeout: Int
-        var iconColor: String
-        var updatedAt: Date
-    }
-
-    static func pushSettings(_ settings: Settings) {
-        guard isAvailable, let data = try? JSONEncoder().encode(settings) else { return }
-        store.set(data, forKey: settingsKey)
-    }
-
-    static func pullSettings() -> Settings? {
-        guard isAvailable, let data = store.data(forKey: settingsKey) else { return nil }
+    private static func legacySettings() -> Settings? {
+        guard let data = store.data(forKey: legacySettingsKey) else { return nil }
         return try? JSONDecoder().decode(Settings.self, from: data)
     }
+}
 
-    /// Notifica di cambiamento arrivato da un altro dispositivo.
-    static var changeNotification: Notification.Name {
-        NSUbiquitousKeyValueStore.didChangeExternallyNotification
+#if DEBUG
+extension CloudSync {
+    /// Prova della cifratura (`-cloudSelfTest`): giro completo, chiave sbagliata,
+    /// busta manomessa, nessuna password e nessun host in chiaro.
+    static func selfTest() -> String {
+        var out: [String] = []
+        func check(_ name: String, _ ok: Bool) { out.append("\(ok ? "OK " : "KO ") \(name)") }
+        let k1 = SymmetricKey(size: .bits256), k2 = SymmetricKey(size: .bits256)
+        let prof = ServerProfile(name: "Casa", host: "selftest.example", port: 4712, updatedAt: .now,
+                                 password: "SegretoDiProva", secretsModifiedAt: .now)
+        let doc = Document(profiles: [prof], defaultID: prof.id, deleted: [],
+                           settings: Settings(themeMode: "system", appLanguage: "system", idleTimeout: 120, iconColor: "default", updatedAt: .now))
+        do {
+            let plain = try JSONEncoder().encode(doc)
+            check("documento senza password", !String(decoding: plain, as: UTF8.self).contains("SegretoDiProva"))
+            let env = try ConfigCrypto.seal(plain, key: k1)
+            let envText = String(decoding: env, as: UTF8.self)
+            check("busta senza host né password in chiaro", !envText.contains("selftest.example") && !envText.contains("SegretoDiProva"))
+            let back = try JSONDecoder().decode(Document.self, from: ConfigCrypto.open(env, key: k1))
+            check("giro completo", back.profiles.first?.host == "selftest.example" && back.profiles.first?.password == nil && back.defaultID == prof.id)
+            do { _ = try ConfigCrypto.open(env, key: k2); check("chiave sbagliata rifiutata", false) }
+            catch { check("chiave sbagliata rifiutata", (error as? ConfigCrypto.CryptoError) == .wrongKey) }
+            var e = try JSONDecoder().decode(ConfigCrypto.Envelope.self, from: env)
+            e.box[e.box.count - 1] ^= 0x01
+            do { _ = try ConfigCrypto.open(try JSONEncoder().encode(e), key: k1); check("busta manomessa rifiutata", false) }
+            catch { check("busta manomessa rifiutata", true) }
+        } catch {
+            out.append("KO errore \(error)")
+        }
+        return out.joined(separator: "\n")
     }
+}
+#endif
+
+// MARK: - Cifratura
+
+/// Busta cifrata: AES-GCM 256 (nonce + testo + tag in `box`) e un'impronta
+/// della chiave (`kid`) per riconoscere una chiave diversa senza tentare.
+enum ConfigCrypto {
+    struct Envelope: Codable {
+        var v: Int
+        var kid: String
+        var box: Data
+    }
+
+    enum CryptoError: Error { case wrongKey, unsupported }
+
+    static func keyID(_ key: SymmetricKey) -> String {
+        let digest = key.withUnsafeBytes { SHA256.hash(data: Data($0)) }
+        return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func seal(_ plain: Data, key: SymmetricKey) throws -> Data {
+        let box = try AES.GCM.seal(plain, using: key)
+        guard let combined = box.combined else { throw CryptoError.unsupported }
+        return try JSONEncoder().encode(Envelope(v: 1, kid: keyID(key), box: combined))
+    }
+
+    static func open(_ data: Data, key: SymmetricKey) throws -> Data {
+        let env = try JSONDecoder().decode(Envelope.self, from: data)
+        guard env.v == 1 else { throw CryptoError.unsupported }
+        guard env.kid == keyID(key) else { throw CryptoError.wrongKey }
+        return try AES.GCM.open(AES.GCM.SealedBox(combined: env.box), using: key)
+    }
+}
+
+/// Chiave della configurazione nel Portachiavi iCloud: voce sincronizzata nel
+/// gruppo condiviso da tutte le varianti dell'app (App Store, DMG, Apple TV).
+enum ConfigKeyStore {
+    private static let service = "aMule Remote Config"
+    private static let account = "config-key-v1"
+
+    private static func query() -> [String: Any] {
+        var q: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecAttrSynchronizable as String: kCFBooleanTrue!,
+            kSecAttrAccessGroup as String: Keychain.sharedAccessGroup,
+        ]
+        #if os(macOS)
+        q[kSecUseDataProtectionKeychain as String] = kCFBooleanTrue
+        #endif
+        return q
+    }
+
+    static func load() -> SymmetricKey? {
+        var q = query()
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess,
+              let data = out as? Data, data.count == 32 else { return nil }
+        return SymmetricKey(data: data)
+    }
+
+    /// Crea e salva una chiave nuova; nil se il Portachiavi non la accetta.
+    static func create() -> SymmetricKey? {
+        let key = SymmetricKey(size: .bits256)
+        var add = query()
+        add[kSecValueData as String] = key.withUnsafeBytes { Data($0) }
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        add[kSecAttrLabel as String] = "aMule Remote — chiave della configurazione iCloud"
+        guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else { return load() }
+        return key
+    }
+}
+
+// MARK: - Cartella iCloud
+
+/// File cifrato nella cartella iCloud dell'app. Apple TV non ha cartelle
+/// iCloud: lì questa parte non esiste e conta solo la copia nel KVS.
+final class CloudFolder: NSObject {
+    static let shared = CloudFolder()
+    static let fileName = "amule-config.enc"
+
+    #if os(tvOS)
+    func start(onChange: @escaping () -> Void) {}
+    func read() -> Data? { nil }
+    func write(_ data: Data) {}
+    #else
+    private var fileURL: URL?
+    private var query: NSMetadataQuery?
+    private var onChange: (() -> Void)?
+
+    func start(onChange: @escaping () -> Void) {
+        self.onChange = onChange
+        // url(forUbiquityContainerIdentifier:) può bloccare: mai sul main thread.
+        DispatchQueue.global(qos: .utility).async {
+            guard FileManager.default.ubiquityIdentityToken != nil,
+                  let base = FileManager.default.url(forUbiquityContainerIdentifier: CloudSync.containerID) else { return }
+            let dir = base.appendingPathComponent("Config", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let url = dir.appendingPathComponent(Self.fileName)
+            DispatchQueue.main.async {
+                self.fileURL = url
+                self.startQuery()
+                onChange()
+            }
+        }
+    }
+
+    private func startQuery() {
+        let q = NSMetadataQuery()
+        q.searchScopes = [NSMetadataQueryUbiquitousDataScope]
+        q.predicate = NSPredicate(format: "%K == %@", NSMetadataItemFSNameKey, Self.fileName)
+        NotificationCenter.default.addObserver(self, selector: #selector(queryChanged),
+                                               name: .NSMetadataQueryDidUpdate, object: q)
+        NotificationCenter.default.addObserver(self, selector: #selector(queryChanged),
+                                               name: .NSMetadataQueryDidFinishGathering, object: q)
+        q.start()
+        query = q
+    }
+
+    @objc private func queryChanged() {
+        if let url = fileURL { try? FileManager.default.startDownloadingUbiquitousItem(at: url) }
+        onChange?()
+    }
+
+    func read() -> Data? {
+        guard let url = fileURL else { return nil }
+        try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        var out: Data?
+        var err: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &err) { u in
+            out = try? Data(contentsOf: u)
+        }
+        return out
+    }
+
+    func write(_ data: Data) {
+        guard let url = fileURL else { return }
+        var err: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &err) { u in
+            try? data.write(to: u, options: .atomic)
+        }
+    }
+    #endif
 }
 
 // MARK: - Logica di fusione (AppState)
@@ -133,15 +435,16 @@ extension AppState {
     func startCloudSync() {
         guard CloudSync.isAvailable else { return }
         NotificationCenter.default.addObserver(forName: CloudSync.changeNotification,
-                                               object: NSUbiquitousKeyValueStore.default,
-                                               queue: .main) { [weak self] _ in
+                                               object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.cloudStoreChanged() }
         }
+        CloudSync.start()
         cloudStoreChanged()
     }
 
     /// Reagisce a un cambiamento del KVS (o all'avvio).
     func cloudStoreChanged() {
+        iCloudKeyMissing = iCloudSyncEnabled && CloudSync.isLocked
         guard let remote = CloudSync.pull() else { return }
         if iCloudSyncEnabled {
             mergeFromCloud(remote)
@@ -237,11 +540,13 @@ extension AppState {
         UserDefaults.standard.set(remote.updatedAt, forKey: Self.settingsUpdatedKey)
     }
 
-    /// Attiva/disattiva la sincronizzazione. Le password fanno parte dei
-    /// profili (dalla 1.5.1) e viaggiano con loro: il Portachiavi non c'entra più.
+    /// Attiva/disattiva la sincronizzazione. I profili viaggiano nel KVS, le
+    /// password nel Portachiavi iCloud: le voci passano alla variante
+    /// sincronizzata (o tornano locali) insieme all'interruttore.
     func setCloudSync(_ enabled: Bool) {
         guard CloudSync.isAvailable, enabled != iCloudSyncEnabled else { return }
         iCloudSyncEnabled = enabled
+        Keychain.setSynchronizable(enabled, accounts: Array(Set(profiles.map(\.address))))
         if enabled {
             cloudProfilesAvailable = 0
             if let remote = CloudSync.pull() {
@@ -251,6 +556,7 @@ extension AppState {
             }
             applyCloudSettingsIfNewer()
         }
+        iCloudKeyMissing = enabled && CloudSync.isLocked
     }
 
     /// Pulsante "Ripristina da iCloud" del banner sulla schermata di connessione.
