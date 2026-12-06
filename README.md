@@ -39,6 +39,10 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 
 ## Features
 
+### New in 1.5.3 (build 31)
+
+> **1.5.3 (build 31, 6 Dec 2026)** — security update: server passwords live **only in the Keychain** (synced through iCloud Keychain, no longer in plain text in the preferences or in iCloud), profiles and settings sync as **one file encrypted with AES-GCM 256** in the app's iCloud folder (Apple TV reads the same encrypted copy from iCloud key-value storage; the key stays in iCloud Keychain, which must be on), Siri/Shortcuts actions that change the server ask to unlock, and an **Unencrypted connection** warning with an (i) appears when the server is reachable from the Internet. Devices still on 1.5.2 stop syncing until they update.
+
 ### New in 1.5.2 (build 29)
 
 > **1.5.2 (build 29, 30 Nov 2026)** — cleaner screens: every explanation and warning now sits behind an **(i) button** (popover; an *Info* row on Apple TV), the walkthrough shows just icon, title and (i), and the texts say where passwords really live (the server profile, synced through iCloud). Built with **Xcode 27.2**; the Mac app (DMG and Homebrew) is signed with the new **Developer ID certificate from Apple's G2 authority** (the previous one expires on 1 Feb 2027).
@@ -67,7 +71,7 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 ### New in 1.3 (build 18)
 
 - **Offline mode with local cache** — after the chosen idle period (or when the app goes to the background) the connection is closed, but the last data stays on screen with an *Offline · data updated at HH:MM* banner; the connection **resumes by itself** at the first tap/click, when the app returns to the foreground or when it is reopened (the cached snapshot appears instantly while reconnecting). No more "Disconnected for inactivity" bounce to the login screen. The setting is now called **"Go offline after inactivity"** and works on the Mac too (off by default there).
-- **iCloud sync of server profiles** *(opt-in)* — profiles, passwords included (since 1.5.1), are shared between your devices through iCloud Key-Value Storage; a new device offers to *Restore N profiles from iCloud* on the connection screen. Works on every build: iPhone, iPad, Mac (DMG/Homebrew and Mac App Store), Vision Pro and Apple TV — the Developer ID DMG ships with an iCloud provisioning profile.
+- **iCloud sync of server profiles** *(opt-in)* — since 1.5.3 profiles and settings travel as one encrypted file (AES-GCM 256) in the app's iCloud folder (Apple TV: the same encrypted copy in iCloud Key-Value Storage), passwords and key in iCloud Keychain; a new device offers to *Restore N profiles from iCloud* on the connection screen. Works on every build: iPhone, iPad, Mac (DMG/Homebrew and Mac App Store), Vision Pro and Apple TV — the Developer ID DMG ships with an iCloud provisioning profile.
 - **Quick actions** — long-press the app icon on iPhone/iPad (Add eD2k link, Pause all, Resume all, Search); on the Mac the same actions live in the **Dock menu** and in a new **Transfers** menu with shortcuts (⌘L, ⌥⌘P, ⌥⌘R). visionOS and tvOS have no icon menu: Siri and Shortcuts remain available there.
 - **Apple TV app** — new `AmuleRemoteTV` target designed for the remote and the big screen: large rows, every row is a button that opens an action sheet, Play/Pause on the Siri Remote pauses/resumes the highlighted download, native tvOS search bar (dictation and the iPhone "Apple TV Keyboard" work out of the box), single-column connection screen, iCloud profile restore so you never type on the TV.
 - **About section** on every platform (More → About, Settings ⌘, About panel, TV Settings): version, author, **MIT license** text, links to the **wiki**, **report a problem** (pre-filled GitHub issue), source code and privacy policy. The Mac Help menu links to the same pages.
@@ -159,7 +163,7 @@ xcrun stapler staple "aMule Remote.app"
 
 ## Versioning
 
-Marketing version and build number are kept aligned across all platforms. Current: **1.5.2 (build 29)**; visionOS is build 30, a rebuild of the same code because App Store Connect lost its build 29 upload. Release tags follow the pattern `v1.5.2-build29`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
+Marketing version and build number are kept aligned across all platforms. Current: **1.5.3 (build 31)**. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.3-build31`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
 
 ## Protocol verification
 
@@ -167,7 +171,7 @@ The EC implementation (MD5-salted handshake, framing, nested tags, every operati
 
 ## Privacy
 
-aMule Remote collects no data at all: it only talks to the amuled server you configure. Server address and password are stored in the server profile on your device (since 1.5.1; earlier versions used the Keychain); with the optional iCloud sync they travel only through your own iCloud account (Key-Value Storage). Full text: [Privacy policy](https://sidimam.github.io/AmuleRemote/).
+aMule Remote collects no data at all: it only talks to the amuled server you configure. The server address is stored in the server profile on your device and the password in the Keychain (since 1.5.3); with the optional iCloud sync the profiles travel encrypted through your own iCloud account and the passwords through iCloud Keychain. Full text: [Privacy policy](https://sidimam.github.io/AmuleRemote/).
 
 ## Support
 

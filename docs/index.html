@@ -49,7 +49,7 @@
       <a href="https://github.com/sidimam/AmuleRemote/blob/main/changelog.md">What's new</a>
     </p>
     <div class="muted">Privacy Policy · Informativa sulla privacy</div>
-    <div class="muted">Last updated / Ultimo aggiornamento: September 9, 2026</div>
+    <div class="muted">Last updated / Ultimo aggiornamento: December 6, 2026</div>
   </header>
 
   <!-- ENGLISH -->
@@ -58,8 +58,8 @@
     <p><strong>aMule Remote does not collect, store, or transmit any personal data.</strong></p>
     <ul>
       <li>The app is a remote control for a <strong>user-owned</strong> aMule server (amuled). It connects exclusively to the server address entered by the user.</li>
-      <li>The server address and access password are stored <strong>only on the user's device</strong>, in the app's own data (the server profile), protected by the operating system's app sandbox and data protection. Versions before 1.5.1 kept the password in the system Keychain; it is moved into the profile at the first launch.</li>
-      <li><strong>Optional iCloud sync</strong> (off by default): if the user turns it on, server profiles, including their passwords, are stored in the user's own iCloud account (iCloud Key-Value Storage). This data is handled exclusively by Apple's iCloud infrastructure under the user's Apple Account; the developer has no access to it. Turning the option off keeps the data on the device only.</li>
+      <li>The server address is stored <strong>only on the user's device</strong>, in the app's own data (the server profile); the access password is stored in the system <strong>Keychain</strong>. Since version 1.5.3 passwords saved in plain text by versions 1.5.1 and 1.5.2 are moved into the Keychain at the first launch.</li>
+      <li><strong>Optional iCloud sync</strong> (off by default): if the user turns it on, server profiles (without passwords) and app settings are stored in the user's own iCloud account as a file <strong>encrypted with AES-GCM 256</strong> (in the app's iCloud folder and, for Apple TV, in iCloud Key-Value Storage); passwords and the encryption key are stored in the user's <strong>iCloud Keychain</strong>. This data is handled exclusively by Apple's iCloud infrastructure under the user's Apple Account; the developer has no access to it. Turning the option off keeps the data on the device only.</li>
       <li>No data is sent to the app developers or to any third party.</li>
       <li>The app contains no advertising, uses no analytics, does not track the user, and requires no account.</li>
       <li>The only network communication happens between the user's device and the user-specified aMule server, via aMule's External Connections (EC) protocol.</li>
@@ -75,8 +75,8 @@
     <p><strong>aMule Remote non raccoglie, non memorizza e non trasmette alcun dato personale.</strong></p>
     <ul>
       <li>L'app è un telecomando per un server aMule (amuled) <strong>di proprietà dell'utente</strong>. Si connette esclusivamente all'indirizzo del server che l'utente stesso inserisce.</li>
-      <li>L'indirizzo del server e la password di accesso sono salvati <strong>solo sul dispositivo dell'utente</strong>, nei dati dell'app (il profilo server), protetti dalla sandbox e dalla protezione dati del sistema operativo. Le versioni precedenti alla 1.5.1 tenevano la password nel Portachiavi di sistema; al primo avvio viene spostata nel profilo.</li>
-      <li><strong>Sincronizzazione iCloud facoltativa</strong> (disattivata di default): se l'utente la attiva, i profili server, password comprese, sono salvati nel suo account iCloud (iCloud Key-Value Storage). Questi dati sono gestiti esclusivamente dall'infrastruttura iCloud di Apple sotto l'Account Apple dell'utente; lo sviluppatore non vi ha accesso. Disattivando l'opzione i dati restano solo sul dispositivo.</li>
+      <li>L'indirizzo del server è salvato <strong>solo sul dispositivo dell'utente</strong>, nei dati dell'app (il profilo server); la password di accesso è salvata nel <strong>Portachiavi</strong> di sistema. Dalla versione 1.5.3 le password salvate in chiaro dalle versioni 1.5.1 e 1.5.2 vengono spostate nel Portachiavi al primo avvio.</li>
+      <li><strong>Sincronizzazione iCloud facoltativa</strong> (disattivata di default): se l'utente la attiva, i profili server (senza password) e le impostazioni dell'app sono salvati nel suo account iCloud in un file <strong>cifrato con AES-GCM 256</strong> (nella cartella iCloud dell'app e, per Apple TV, in iCloud Key-Value Storage); password e chiave di cifratura stanno nel suo <strong>Portachiavi iCloud</strong>. Questi dati sono gestiti esclusivamente dall'infrastruttura iCloud di Apple sotto l'Account Apple dell'utente; lo sviluppatore non vi ha accesso. Disattivando l'opzione i dati restano solo sul dispositivo.</li>
       <li>Nessun dato viene inviato agli sviluppatori dell'app o a terze parti.</li>
       <li>L'app non contiene pubblicità, non utilizza strumenti di analisi (analytics), non traccia l'utente e non richiede la creazione di alcun account.</li>
       <li>L'unica comunicazione di rete avviene tra il dispositivo dell'utente e il server aMule indicato dall'utente, tramite il protocollo External Connections (EC) di aMule.</li>
