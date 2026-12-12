@@ -4,6 +4,8 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+- **Wiki FAQ: supported aMule versions** (2026-12-12). New entry "Which aMule versions does the app work with?": tested with aMule 3.2.0 (`ngosang/amule:3.2.0-1`), and do not move the server to aMule 3.3.0 until the app supports its new External Connections login. Tested with a small program built from `ECClient.swift`, `ECPacket.swift` and `ECCodes.swift` (stats and download queue, LAN and Internet, wrong password refused). No app code changed.
+
 ## 1.5.3 (build 31) — 2026-12-06
 
 Security update after the audit of 5 Dec 2026.
