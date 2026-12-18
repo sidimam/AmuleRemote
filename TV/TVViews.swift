@@ -366,9 +366,22 @@ struct TVSearchView: View {
     @State private var query = ""
     @State private var type: ECSearchType = .global
     @State private var selected: SearchResultItem?
+    @State private var infoTarget: String?
     @FocusState private var focusedHash: Data?
+    @ObservedObject private var info = InfoService.shared
+    @AppStorage("tvSortSearch") private var sortKey = "fonti"
 
     private var session: SearchSession? { state.activeSearchSession }
+
+    /// Stessi ordinamenti di iPhone/iPad e della pagina web (dal più alto al più basso; il nome in ordine alfabetico).
+    private func sorted(_ items: [SearchResultItem]) -> [SearchResultItem] {
+        switch sortKey {
+        case "nome": return items.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        case "dimensione": return items.sorted { $0.size > $1.size }
+        case "voto": return items.sorted { $0.infoScore > $1.infoScore }
+        default: return items.sorted { $0.sources > $1.sources }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -394,15 +407,27 @@ struct TVSearchView: View {
                     }
                 }
                 if let s = session {
+                    if !s.results.isEmpty {
+                        Picker("Ordina", selection: $sortKey) {
+                            Text("Fonti").tag("fonti")
+                            Text("Nome").tag("nome")
+                            Text("Dimensione").tag("dimensione")
+                            Text("Giudizio").tag("voto")
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     Section(s.results.isEmpty && !s.inProgress ? "Nessun risultato" : "Risultati (\(s.results.count))") {
-                        ForEach(s.results) { r in
+                        ForEach(sorted(s.results)) { r in
                             let focused = focusedHash == r.hash
                             Button { selected = r } label: {
                                 HStack(spacing: 20) {
+                                    InfoThumb(name: r.name)
                                     Text(r.name)
                                         .lineLimit(1)
                                         .foregroundStyle(state.matchState(for: r.hash).color ?? TVInk.primary(focused))
+                                    InfoHaveButton(name: r.name)
                                     Spacer()
+                                    InfoBadge(name: r.name)
                                     Text(formatBytes(r.size))
                                     Text("Fonti: \(r.completeSources)/\(r.sources)")
                                 }
@@ -424,9 +449,16 @@ struct TVSearchView: View {
             ), titleVisibility: .visible) {
                 if let r = selected {
                     Button { Task { await state.downloadResult(r) } } label: { Label("Scarica", systemImage: "arrow.down.circle") }
+                    if info.card(for: r.name) != nil || info.have(for: r.name) != nil {
+                        Button { infoTarget = r.name } label: { Label("Informazioni aggiuntive", systemImage: "info.circle") }
+                    }
                     Button("Annulla", role: .cancel) { selected = nil }
                 }
             }
+            .sheet(isPresented: Binding(get: { infoTarget != nil }, set: { if !$0 { infoTarget = nil } })) {
+                if let n = infoTarget { InfoDetailSheet(name: n) }
+            }
+            .onChange(of: session?.results ?? [], initial: true) { _, results in info.want(results, state: state) }
         }
     }
 
@@ -615,6 +647,7 @@ struct TVSettingsView: View {
                     }
                     .focusable()
                     .focused($focus, equals: .server)
+                    InfoServiceRow()
                     Button(role: .destructive) {
                         Task { await state.disconnect() }
                     } label: {

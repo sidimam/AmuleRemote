@@ -363,6 +363,15 @@ final class AppState: ObservableObject {
                 activeSearchID = session.id
                 selectedSection = .search
             }
+            // Collaudo e screenshot: `-demoQuery <testo>` apre una ricerca con i risultati di esempio.
+            if let i = args.firstIndex(of: "-demoQuery"), i + 1 < args.count {
+                var session = SearchSession(query: args[i + 1], type: .global)
+                session.results = DemoData.searchResults(query: args[i + 1])
+                session.progress = 1
+                searchSessions.append(session)
+                activeSearchID = session.id
+                selectedSection = .search
+            }
             if let i = args.firstIndex(of: "-section"), i + 1 < args.count {
                 switch args[i + 1] {
                 case "search": selectedSection = .search

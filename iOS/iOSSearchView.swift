@@ -14,6 +14,7 @@ struct iOSSearchView: View {
     @FocusState private var searchFieldFocused: Bool
     @AppStorage("iosSortSearch") private var sortKey = "fonti"
     @AppStorage("iosSortSearchAsc") private var sortAsc = false
+    @ObservedObject private var info = InfoService.shared
 
     private static let fileTypes: [(String, String)] = [
         ("", "Qualsiasi"), ("Audio", "Audio"), ("Video", "Video"),
@@ -31,6 +32,7 @@ struct iOSSearchView: View {
         var results: [SearchResultItem]
         var sortKey: String
         var sortAsc: Bool
+        var infoRevision: Int
     }
 
     private func computeSortedResults() -> [SearchResultItem] {
@@ -40,6 +42,7 @@ struct iOSSearchView: View {
         case "nome": sorted = items.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         case "dimensione": sorted = items.sorted { $0.size < $1.size }
         case "complete": sorted = items.sorted { $0.completeSources < $1.completeSources }
+        case "voto": sorted = items.sorted { $0.infoScore < $1.infoScore }
         default: sorted = items.sorted { $0.sources < $1.sources }
         }
         return sortAsc ? sorted : sorted.reversed()
@@ -138,6 +141,9 @@ struct iOSSearchView: View {
 
                 List {
                     ForEach(sortedResults) { r in
+                      HStack(spacing: 10) {
+                        // Copertina e (i) «Già scaricato» hanno il loro tocco; il resto della riga scarica.
+                        InfoThumb(name: r.name)
                         Button {
                             downloadTarget = r
                         } label: {
@@ -156,6 +162,7 @@ struct iOSSearchView: View {
                                 }
                                 HStack {
                                     Text(formatBytes(r.size))
+                                    InfoBadge(name: r.name)
                                     Spacer()
                                     Text("\(r.sources) fonti (\(r.completeSources) complete)")
                                         .foregroundStyle(r.sources > 10 ? .green : .secondary)
@@ -163,7 +170,10 @@ struct iOSSearchView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                         // Il dialogo sta sulla riga: su iOS 26 viene reso come popover
                         // ancorato alla vista che porta il modificatore, quindi deve
                         // essere la riga toccata e non l'intera lista.
@@ -177,10 +187,16 @@ struct iOSSearchView: View {
                             }
                             Button("Annulla", role: .cancel) { downloadTarget = nil }
                         }
+                        InfoHaveButton(name: r.name)
+                      }
                     }
                 }
-                .onChange(of: ResultsKey(results: activeSession?.results ?? [], sortKey: sortKey, sortAsc: sortAsc), initial: true) { _, _ in
+                .onChange(of: ResultsKey(results: activeSession?.results ?? [], sortKey: sortKey, sortAsc: sortAsc,
+                                         infoRevision: sortKey == "voto" ? info.revision : 0), initial: true) { _, _ in
                     sortedResults = computeSortedResults()
+                }
+                .onChange(of: activeSession?.results ?? [], initial: true) { _, results in
+                    info.want(results, state: state)
                 }
                 .listStyle(.plain)
                 #if !os(visionOS)
@@ -192,7 +208,8 @@ struct iOSSearchView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     SortMenu(options: [("fonti", "Fonti"), ("nome", "Nome"),
-                                       ("dimensione", "Dimensione"), ("complete", "Fonti complete")],
+                                       ("dimensione", "Dimensione"), ("complete", "Fonti complete"),
+                                       ("voto", "Giudizio")],
                              sortKey: $sortKey, ascending: $sortAsc)
                 }
                 #if !os(visionOS)

@@ -19,6 +19,7 @@ struct SearchView: View {
     @State private var hideKnown = false
     // Come su iOS i filtri si mostrano/nascondono col pulsante "slider".
     @AppStorage("macShowSearchFilters") private var showFilters = true
+    @ObservedObject private var info = InfoService.shared
 
     enum SizeUnit: String, CaseIterable, Identifiable {
         case kb = "KB", mb = "MB", gb = "GB"
@@ -63,11 +64,13 @@ struct SearchView: View {
         var invert: Bool
         var hideKnown: Bool
         var sort: [KeyPathComparator<SearchResultItem>]
+        var infoRevision: Int
     }
 
     private var resultsKey: ResultsKey {
         ResultsKey(results: activeResults, filter: resultFilter, invert: invertFilter,
-                   hideKnown: hideKnown, sort: sortOrder)
+                   hideKnown: hideKnown, sort: sortOrder,
+                   infoRevision: sortOrder.first?.keyPath == \SearchResultItem.infoScore ? info.revision : 0)
     }
 
     private func computeSortedResults() -> [SearchResultItem] {
@@ -235,6 +238,7 @@ struct SearchView: View {
             Table(sortedResults, selection: $selection, sortOrder: $sortOrder) {
                 TableColumn("Nome", value: \.name) { r in
                     HStack(spacing: 6) {
+                        InfoThumb(name: r.name)
                         let m = state.matchState(for: r.hash)
                         if m != .none {
                             Image(systemName: m == .completed ? "checkmark.circle.fill" : "arrow.down.circle.fill")
@@ -244,9 +248,16 @@ struct SearchView: View {
                             .foregroundStyle(nameColor(r))
                             .help(m == .completed ? "Già scaricato in precedenza"
                                   : m == .downloading ? "Già nei trasferimenti" : r.name)
+                        Spacer(minLength: 0)
+                        InfoHaveButton(name: r.name)
                     }
                 }
                 .width(min: 260, ideal: 420)
+
+                TableColumn("Giudizio", value: \.infoScore) { r in
+                    InfoBadge(name: r.name)
+                }
+                .width(70)
 
                 TableColumn("Dimensione", value: \.size) { r in
                     Text(formatBytes(r.size))
@@ -272,6 +283,7 @@ struct SearchView: View {
                 .width(min: 120, ideal: 240)
             }
             .onChange(of: resultsKey, initial: true) { _, _ in sortedResults = computeSortedResults() }
+            .onChange(of: activeResults, initial: true) { _, results in info.want(results, state: state) }
             .contextMenu(forSelectionType: Data.self) { hashes in
                 let items = activeResults.filter { hashes.contains($0.hash) }
                 Button("Scarica") {

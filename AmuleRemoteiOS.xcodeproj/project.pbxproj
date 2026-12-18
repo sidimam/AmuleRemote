@@ -37,6 +37,7 @@
 		23D94CAC46066C4A6BFDCC3E /* iOSServersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F203F54CA7E0BC7E2307EB6 /* iOSServersView.swift */; };
 		264B58B4B812C8B1F162C3B9 /* dockicon-blu-light.png in Resources */ = {isa = PBXBuildFile; fileRef = 5467EFA3BC20CF43FA1E72CB /* dockicon-blu-light.png */; };
 		28AC7C76BD852E2FE67FF930 /* iOSProfilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD4338489A6FAF5CD23590B /* iOSProfilesView.swift */; };
+		2A64E204F51779F33DF85114 /* ExtraInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */; };
 		2C0DF3825B40FC22D83BDA4C /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C958CD81D7880196E4714C6 /* CloudSync.swift */; };
 		2F958933CB1A367BCD60A9BA /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BC625A305C1514549A27A8 /* WatchApp.swift */; };
 		3033142A946386E97CC4A1A6 /* ServerListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30097D0D0CCADD2EBBD56EB6 /* ServerListsView.swift */; };
@@ -151,6 +152,7 @@
 		A9A8AF3245BF5F3F30AA2F85 /* PasswordField.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9A93451AA66E5B49685657 /* PasswordField.swift */; };
 		A9E795E327D07B2F96B6FADC /* OfflineCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F36D1ECF3A1E4494D04B6A2 /* OfflineCache.swift */; };
 		ACDB0F7A4E5ED1C739CF02CC /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B521F9A7ECB30A39C8B0AA /* DemoMode.swift */; };
+		AD2016C84EA0FDCD7DEF4B6F /* ExtraInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */; };
 		ADF4AF254BDEB9A3C4FB78D6 /* ECPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551D61B3C316A758F472D362 /* ECPacket.swift */; };
 		AF1D99BE8447EBAF818B83B3 /* ECPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551D61B3C316A758F472D362 /* ECPacket.swift */; };
 		B009F50BFA981A1A92F82319 /* Continuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F82FCB8FB3EA2DA5AF4DEE /* Continuity.swift */; };
@@ -158,6 +160,7 @@
 		B14DF44C4DA886E814C2A4D0 /* Ed2kLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C99AB8090B5934357EC2EA /* Ed2kLink.swift */; };
 		B44C82A6454C67721178DD99 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95166171560B398567C99D70 /* AppTheme.swift */; };
 		B46C6D3AC8F06B45A0E1537B /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEFA29040CB7283195E2EA96 /* iOSApp.swift */; };
+		B474AB9CB4DA78B313B10EAA /* ExtraInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */; };
 		B59E2EB9B93C76BCB4831EF7 /* AppIntentsSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674BBD9364135CEC89A77330 /* AppIntentsSupport.swift */; };
 		B6AEC3B49B30ABBEB3F70725 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA34F0092F1EE95CE096FF9 /* Notifier.swift */; };
 		B72E507703DED5F21A14ED95 /* Profiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC813EA1F5EF0E980C60AEC /* Profiles.swift */; };
@@ -214,6 +217,7 @@
 		F505AA18321EB4861EFDE5AF /* AmuleRemoteShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 750978C30D3A7B0DE5A667F5 /* AmuleRemoteShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F737A8A7A9198B8346B2494D /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C958CD81D7880196E4714C6 /* CloudSync.swift */; };
 		F7CC302C393B60CE3EF8FDAD /* ECPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551D61B3C316A758F472D362 /* ECPacket.swift */; };
+		F802B591AFBA03E04768B1B1 /* ExtraInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */; };
 		F8DF63582217B29036294847 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6123B9A396E3E5945D43C29 /* Models.swift */; };
 		FBC818355957F973234C94DD /* AmuleRemoteWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8BF1DDFA07EDA58D6BEE975F /* AmuleRemoteWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBFF7D5B5B2D690339D1AC52 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17F0FF267CE6A349E7920DC3 /* Assets.xcassets */; };
@@ -309,6 +313,7 @@
 		3C0138CE1474C832386B3B9B /* Walkthrough.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Walkthrough.swift; sourceTree = "<group>"; };
 		3F6BDE285443512B9D7A869E /* AmuleRemoteTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AmuleRemoteTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42CA6245E925677C4C028D0B /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtraInfo.swift; sourceTree = "<group>"; };
 		461EE6057F873CE83DD1F190 /* AddLinkSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddLinkSheet.swift; sourceTree = "<group>"; };
 		4E1CA26428923CCABF5A1E61 /* TVViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVViews.swift; sourceTree = "<group>"; };
 		4E416DD2951A934715AFDF79 /* AmuleRemoteWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AmuleRemoteWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -513,6 +518,7 @@
 				3A69BF7F2262AFB41F2A5905 /* ECCodes.swift */,
 				551D61B3C316A758F472D362 /* ECPacket.swift */,
 				92C99AB8090B5934357EC2EA /* Ed2kLink.swift */,
+				459D9D852ACFBEBB9CEA3330 /* ExtraInfo.swift */,
 				A0057868BEEA6E79E67442F6 /* IconColor.swift */,
 				56274F02D3F76C1CAF243071 /* InfoButton.swift */,
 				9F5B6700651A1B859099CEF3 /* Keychain.swift */,
@@ -890,6 +896,7 @@
 				4423DCF13E6E95033078C623 /* ECCodes.swift in Sources */,
 				3397FBFB96588EAD3A8EC620 /* ECPacket.swift in Sources */,
 				F48922E87C35AA25C81CAAC3 /* Ed2kLink.swift in Sources */,
+				F802B591AFBA03E04768B1B1 /* ExtraInfo.swift in Sources */,
 				9BD1BF26D579F9C0B265DF2C /* IconColor.swift in Sources */,
 				36E85D6AE0AC06C08A86D757 /* InfoButton.swift in Sources */,
 				6F89322952C832E4CB4543FA /* Keychain.swift in Sources */,
@@ -947,6 +954,7 @@
 				1C698A130A329EF455342187 /* ECCodes.swift in Sources */,
 				AF1D99BE8447EBAF818B83B3 /* ECPacket.swift in Sources */,
 				B14DF44C4DA886E814C2A4D0 /* Ed2kLink.swift in Sources */,
+				2A64E204F51779F33DF85114 /* ExtraInfo.swift in Sources */,
 				C007DE4B670174FC343D4B6E /* IconColor.swift in Sources */,
 				32F5E0E1EABE891B8115F67E /* InfoButton.swift in Sources */,
 				D7F9466743A66A2DD4F750D5 /* Keychain.swift in Sources */,
@@ -1026,6 +1034,7 @@
 				14E0FE9DF04072E9074D7B7A /* ECCodes.swift in Sources */,
 				DB7BB2EE150D551364A52EDA /* ECPacket.swift in Sources */,
 				DF45CF67DD927BC9EAE6C274 /* Ed2kLink.swift in Sources */,
+				AD2016C84EA0FDCD7DEF4B6F /* ExtraInfo.swift in Sources */,
 				D00707AEE314938ED4DCC12F /* HingeMonitor.swift in Sources */,
 				C44D498FF55365325986EBA2 /* HomeScreenQuickActions.swift in Sources */,
 				08C45CEA9A137611BE2EC3DE /* IconColor.swift in Sources */,
@@ -1073,6 +1082,7 @@
 				C6D8AD0B4DDC7664F5E4896B /* ECCodes.swift in Sources */,
 				F7CC302C393B60CE3EF8FDAD /* ECPacket.swift in Sources */,
 				EA98DFC4AAC535B4746F92AF /* Ed2kLink.swift in Sources */,
+				B474AB9CB4DA78B313B10EAA /* ExtraInfo.swift in Sources */,
 				52913DB341AC5135A84DEB3A /* HingeMonitor.swift in Sources */,
 				6896CDC5A0219E15F4641CA9 /* HomeScreenQuickActions.swift in Sources */,
 				180C02AC9FF79E6505308384 /* IconColor.swift in Sources */,

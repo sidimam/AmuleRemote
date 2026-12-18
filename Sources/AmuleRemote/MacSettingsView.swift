@@ -79,6 +79,10 @@ struct MacGeneralSettings: View {
                         : Text("La sincronizzazione iCloud richiede la build firmata ufficiale (DMG dal sito, Homebrew o Mac App Store): questa copia non ha il profilo iCloud.")]))
             }
 
+            Section("Ricerca") {
+                InfoServiceRow()
+            }
+
             AppInfoSection()
         }
         .formStyle(.grouped)

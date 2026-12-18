@@ -124,6 +124,7 @@ struct iOSMoreView: View {
                     } label: {
                         Label("Versione aMule", systemImage: "info.circle")
                     }
+                    InfoServiceRow()
                     Button(role: .destructive) {
                         Task { await state.disconnect() }
                     } label: {

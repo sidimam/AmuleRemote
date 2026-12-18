@@ -35,6 +35,7 @@ targets:
       - path: Sources/AmuleRemote/AboutView.swift
       - path: Sources/AmuleRemote/Walkthrough.swift
       - path: Sources/AmuleRemote/InfoButton.swift
+      - path: Sources/AmuleRemote/ExtraInfo.swift
       - path: Sources/AmuleRemote/SecurityNotices.swift
       - path: Sources/AmuleRemote/SystemSettings.swift
       - path: Sources/AmuleRemote/AppIntentsSupport.swift
@@ -218,6 +219,7 @@ targets:
       - path: Sources/AmuleRemote/AboutView.swift
       - path: Sources/AmuleRemote/Walkthrough.swift
       - path: Sources/AmuleRemote/InfoButton.swift
+      - path: Sources/AmuleRemote/ExtraInfo.swift
       - path: Sources/AmuleRemote/SecurityNotices.swift
       - path: Sources/AmuleRemote/SystemSettings.swift
       - path: Sources/AmuleRemote/AppIntentsSupport.swift
@@ -296,6 +298,7 @@ targets:
       - path: Sources/AmuleRemote/AboutView.swift
       - path: Sources/AmuleRemote/Walkthrough.swift
       - path: Sources/AmuleRemote/InfoButton.swift
+      - path: Sources/AmuleRemote/ExtraInfo.swift
       - path: Sources/AmuleRemote/SecurityNotices.swift
       - path: Sources/AmuleRemote/SystemSettings.swift
       - path: Sources/AmuleRemote/AppIntentsSupport.swift

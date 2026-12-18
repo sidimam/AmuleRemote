@@ -395,9 +395,9 @@ struct SortMenu: View {
                     }
                 } label: {
                     if sortKey == opt.key {
-                        Label(opt.label, systemImage: ascending ? "chevron.up" : "chevron.down")
+                        Label(LocalizedStringKey(opt.label), systemImage: ascending ? "chevron.up" : "chevron.down")
                     } else {
-                        Text(opt.label)
+                        Text(LocalizedStringKey(opt.label))
                     }
                 }
             }

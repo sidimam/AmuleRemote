@@ -398,6 +398,11 @@ enum DemoData {
                              size: 58_000_000, sources: 7, completeSources: 2, alreadyKnown: false),
             SearchResultItem(hash: hash(45), name: "\(q) — manuale utente (italiano).pdf",
                              size: 9_800_000, sources: 4, completeSources: 1, alreadyKnown: false),
+            // classici di pubblico dominio: con il servizio delle informazioni aggiuntive mostrano copertina e voto
+            SearchResultItem(hash: hash(46), name: "Carlo Collodi - Le avventure di Pinocchio.epub",
+                             size: 1_100_000, sources: 18, completeSources: 15, alreadyKnown: false),
+            SearchResultItem(hash: hash(47), name: "Alessandro Manzoni - I promessi sposi.epub",
+                             size: 1_600_000, sources: 9, completeSources: 7, alreadyKnown: false),
         ]
         // Ordina per fonti, come farebbe il server.
         out.sort { $0.sources > $1.sources }
