@@ -49,7 +49,7 @@
       <a href="https://github.com/sidimam/AmuleRemote/blob/main/changelog.md">What's new</a>
     </p>
     <div class="muted">Privacy Policy · Informativa sulla privacy</div>
-    <div class="muted">Last updated / Ultimo aggiornamento: December 6, 2026</div>
+    <div class="muted">Last updated / Ultimo aggiornamento: December 18, 2026</div>
   </header>
 
   <!-- ENGLISH -->
@@ -62,7 +62,7 @@
       <li><strong>Optional iCloud sync</strong> (off by default): if the user turns it on, server profiles (without passwords) and app settings are stored in the user's own iCloud account as a file <strong>encrypted with AES-GCM 256</strong> (in the app's iCloud folder and, for Apple TV, in iCloud Key-Value Storage); passwords and the encryption key are stored in the user's <strong>iCloud Keychain</strong>. This data is handled exclusively by Apple's iCloud infrastructure under the user's Apple Account; the developer has no access to it. Turning the option off keeps the data on the device only.</li>
       <li>No data is sent to the app developers or to any third party.</li>
       <li>The app contains no advertising, uses no analytics, does not track the user, and requires no account.</li>
-      <li>The only network communication happens between the user's device and the user-specified aMule server, via aMule's External Connections (EC) protocol.</li>
+      <li>The only network communication happens between the user's device and the user-specified aMule server, via aMule's External Connections (EC) protocol. <strong>Optional additional information</strong> (since version 1.5.4): if the user runs the companion <em>amule-info</em> service on the same server, the app sends it the names of the search results, authenticated with a hash of the EC password, and receives covers, ratings and descriptions. The cover images and 30-second previews are then loaded directly from the public sources that publish them (for example TMDB, Open Library, Wikipedia, Apple); like any web request, those servers see the device's IP address, but no account, identifier or personal data is sent. Without the service the app contacts nothing but the aMule server.</li>
       <li>Notifications are generated locally on the device; no push server is involved. The Apple Watch app only receives data from the paired iPhone.</li>
       <li>The app does not download files to the device and contains no catalog of content.</li>
     </ul>
@@ -79,7 +79,7 @@
       <li><strong>Sincronizzazione iCloud facoltativa</strong> (disattivata di default): se l'utente la attiva, i profili server (senza password) e le impostazioni dell'app sono salvati nel suo account iCloud in un file <strong>cifrato con AES-GCM 256</strong> (nella cartella iCloud dell'app e, per Apple TV, in iCloud Key-Value Storage); password e chiave di cifratura stanno nel suo <strong>Portachiavi iCloud</strong>. Questi dati sono gestiti esclusivamente dall'infrastruttura iCloud di Apple sotto l'Account Apple dell'utente; lo sviluppatore non vi ha accesso. Disattivando l'opzione i dati restano solo sul dispositivo.</li>
       <li>Nessun dato viene inviato agli sviluppatori dell'app o a terze parti.</li>
       <li>L'app non contiene pubblicità, non utilizza strumenti di analisi (analytics), non traccia l'utente e non richiede la creazione di alcun account.</li>
-      <li>L'unica comunicazione di rete avviene tra il dispositivo dell'utente e il server aMule indicato dall'utente, tramite il protocollo External Connections (EC) di aMule.</li>
+      <li>L'unica comunicazione di rete avviene tra il dispositivo dell'utente e il server aMule indicato dall'utente, tramite il protocollo External Connections (EC) di aMule. <strong>Informazioni aggiuntive facoltative</strong> (dalla versione 1.5.4): se l'utente fa girare sullo stesso server il servizio <em>amule-info</em>, l'app gli invia i nomi dei risultati di ricerca, autenticandosi con un hash della password EC, e riceve copertine, giudizi e descrizioni. Le immagini delle copertine e le anteprime di 30 secondi vengono poi caricate direttamente dalle fonti pubbliche che le pubblicano (per esempio TMDB, Open Library, Wikipedia, Apple); come per qualunque richiesta web, quei server vedono l'indirizzo IP del dispositivo, ma non ricevono alcun account, identificativo o dato personale. Senza il servizio l'app non contatta altro che il server aMule.</li>
       <li>Le notifiche sono generate localmente sul dispositivo, senza alcun server push. L'app per Apple Watch riceve i dati solo dall'iPhone abbinato.</li>
       <li>L'app non scarica file sul dispositivo e non contiene alcun catalogo di contenuti.</li>
     </ul>

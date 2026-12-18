@@ -39,6 +39,10 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 
 ## Features
 
+### New in 1.5.4 (build 32)
+
+> **1.5.4 (build 32, 18 Dec 2026)** — additional information in search: when the optional *amule-info* service runs next to aMule, search results show a **cover** and a **rating** badge (★ 8.0 for movies and TV shows, ★ 4.1/5 for books, Apple Music chart position for music) with the colours of aMule's web interface, a detail sheet (plot, credits, ratings, 30-second music preview, links), a new **Rating** sort (iPhone/iPad/Vision Pro menu, Mac column, Apple TV *Sort* picker) and a blue **(i)** on files already downloaded (date, original name, where the file is now). The app holds no keys or sources: everything comes from your own server. Without the service nothing changes.
+
 ### New in 1.5.3 (build 31)
 
 > **1.5.3 (build 31, 6 Dec 2026)** — security update: server passwords live **only in the Keychain** (synced through iCloud Keychain, no longer in plain text in the preferences or in iCloud), profiles and settings sync as **one file encrypted with AES-GCM 256** in the app's iCloud folder (Apple TV reads the same encrypted copy from iCloud key-value storage; the key stays in iCloud Keychain, which must be on), Siri/Shortcuts actions that change the server ask to unlock, and an **Unencrypted connection** warning with an (i) appears when the server is reachable from the Internet. Devices still on 1.5.2 stop syncing until they update.
@@ -163,7 +167,7 @@ xcrun stapler staple "aMule Remote.app"
 
 ## Versioning
 
-Marketing version and build number are kept aligned across all platforms. Current: **1.5.3 (build 31)**. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.3-build31`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
+Marketing version and build number are kept aligned across all platforms. Current: **1.5.4 (build 32)**. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.4-build32`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
 
 ## Protocol verification
 
@@ -171,7 +175,7 @@ The EC implementation (MD5-salted handshake, framing, nested tags, every operati
 
 ## Privacy
 
-aMule Remote collects no data at all: it only talks to the amuled server you configure. The server address is stored in the server profile on your device and the password in the Keychain (since 1.5.3); with the optional iCloud sync the profiles travel encrypted through your own iCloud account and the passwords through iCloud Keychain. Full text: [Privacy policy](https://sidimam.github.io/AmuleRemote/).
+aMule Remote collects no data at all: it only talks to the amuled server you configure (and, if you run it, the optional *amule-info* service on the same server; cover images and previews then load from the public sources that publish them). The server address is stored in the server profile on your device and the password in the Keychain (since 1.5.3); with the optional iCloud sync the profiles travel encrypted through your own iCloud account and the passwords through iCloud Keychain. Full text: [Privacy policy](https://sidimam.github.io/AmuleRemote/).
 
 ## Support
 
