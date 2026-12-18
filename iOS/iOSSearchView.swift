@@ -181,9 +181,25 @@ struct iOSSearchView: View {
                                             isPresented: Binding(get: { downloadTarget?.hash == r.hash },
                                                                  set: { if !$0 { downloadTarget = nil } }),
                                             titleVisibility: .visible) {
-                            Button("Scarica") {
+                            // La categoria si sceglie dal tipo di file; le altre restano a portata di tocco.
+                            let auto = state.autoCategory(for: r)
+                            Button {
                                 Task { await state.downloadResult(r) }
                                 downloadTarget = nil
+                            } label: {
+                                if let auto { Text("Scarica in \(auto.title)") } else { Text("Scarica") }
+                            }
+                            ForEach(state.downloadCategories.filter { $0.index != auto?.index }) { cat in
+                                Button("Scarica in \(cat.title)") {
+                                    Task { await state.downloadResult(r, category: cat.index) }
+                                    downloadTarget = nil
+                                }
+                            }
+                            if auto != nil {
+                                Button("Scarica senza categoria") {
+                                    Task { await state.downloadResult(r, category: 0) }
+                                    downloadTarget = nil
+                                }
                             }
                             Button("Annulla", role: .cancel) { downloadTarget = nil }
                         }
@@ -198,6 +214,7 @@ struct iOSSearchView: View {
                 .onChange(of: activeSession?.results ?? [], initial: true) { _, results in
                     info.want(results, state: state)
                 }
+                .task { if !state.prefsLoaded { await state.loadPrefs() } }   // categorie per la scelta automatica
                 .listStyle(.plain)
                 #if !os(visionOS)
                 .scrollDismissesKeyboard(.immediately)

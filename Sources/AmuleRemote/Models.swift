@@ -496,3 +496,51 @@ struct CategoryItem: Identifiable, Hashable {
 
     var id: UInt64 { index }
 }
+
+// MARK: - Categoria automatica dei download
+
+/// Sceglie la categoria di aMule dal tipo di file, con la stessa regola della pagina web (18/12/2026):
+/// audio → Musica, cbr/cbz → Fumetti, pdf/epub → Libri (Fumetti se il nome lo dice), archivi → Fumetti solo se il
+/// nome lo dice, programmi → Software, video → XXX / Serie TV / Film. Le categorie si trovano per nome.
+enum AutoCategory {
+    private static let audio: Set<String> = ["mp3", "flac", "m4a", "aac", "ogg", "oga", "opus", "wav", "wma", "ape", "alac"]
+    private static let video: Set<String> = ["mkv", "avi", "mp4", "m4v", "mov", "wmv", "mpg", "mpeg", "m2ts", "ts", "webm",
+                                             "divx", "xvid", "ogm", "vob"]
+    private static let book: Set<String> = ["pdf", "epub", "mobi", "azw", "azw3", "djvu", "fb2", "lit"]
+    private static let comic: Set<String> = ["cbr", "cbz", "cb7", "cbt"]
+    private static let archive: Set<String> = ["rar", "zip", "7z"]
+    private static let software: Set<String> = ["exe", "msi", "dmg", "pkg", "iso", "img", "apk", "deb", "rpm", "appimage"]
+    private static let comicWords = #"\s(fumett[oi]|comics?|manga|graphic novel|bonelli)\s"#
+    private static let adultWords = #"\s(xxx|porn|porno|dorcel|brazzers|bangbros|vixen|blacked|tushy|hustler|penthouse|trans|tranny|shemale|tgirls?|milf|hentai|onlyfans|fetish|bdsm|pornstar|legalporno|analvids)\s"#
+    private static let episode = #"\s(s\d{1,2}\s?e\d{1,3}|\d{1,2}x\d{2})\s"#
+    private static let titles: [String: [String]] = [
+        "film": ["film", "movies"], "serie": ["serie tv", "serie", "tv"], "musica": ["musica", "music"],
+        "libri": ["libri", "books"], "fumetti": ["fumetti", "comics"], "software": ["software", "programmi"],
+        "xxx": ["xxx", "adulti"],
+    ]
+
+    /// Tipo di contenuto dal nome del file; `cardCat` è la categoria della scheda di amule-info, se c'è.
+    static func kind(name: String, cardCat: String? = nil) -> String? {
+        let lower = name.lowercased()
+        let ext = (lower as NSString).pathExtension
+        let spaced = " " + lower.replacingOccurrences(of: #"[._\-\[\]()]+"#, with: " ", options: .regularExpression) + " "
+        func has(_ pattern: String) -> Bool { spaced.range(of: pattern, options: .regularExpression) != nil }
+        if audio.contains(ext) { return "musica" }
+        if comic.contains(ext) { return "fumetti" }
+        if book.contains(ext) { return has(comicWords) ? "fumetti" : "libri" }
+        if archive.contains(ext) { return has(comicWords) ? "fumetti" : nil }
+        if software.contains(ext) { return "software" }
+        if video.contains(ext) {
+            if cardCat == "adulti" || has(adultWords) { return "xxx" }
+            if cardCat == "serie" || has(episode) { return "serie" }
+            return "film"
+        }
+        return nil
+    }
+
+    /// La categoria di aMule per questo file, o nil (= senza categoria).
+    static func category(name: String, cardCat: String? = nil, in categories: [CategoryItem]) -> CategoryItem? {
+        guard let k = kind(name: name, cardCat: cardCat), let wanted = titles[k] else { return nil }
+        return categories.first { $0.index != 0 && wanted.contains($0.title.lowercased()) }
+    }
+}

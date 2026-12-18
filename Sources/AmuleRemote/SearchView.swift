@@ -286,15 +286,25 @@ struct SearchView: View {
             .onChange(of: activeResults, initial: true) { _, results in info.want(results, state: state) }
             .contextMenu(forSelectionType: Data.self) { hashes in
                 let items = activeResults.filter { hashes.contains($0.hash) }
-                Button("Scarica") {
-                    Task { for i in items { await state.downloadResult(i) } }
+                if items.count == 1, let auto = state.autoCategory(for: items[0]) {
+                    Button("Scarica in \(auto.title)") {
+                        Task { for i in items { await state.downloadResult(i) } }
+                    }
+                } else {
+                    Button("Scarica") {
+                        Task { for i in items { await state.downloadResult(i) } }
+                    }
                 }
-                if !state.prefs.categories.isEmpty {
+                if !state.downloadCategories.isEmpty {
                     Menu("Scarica nella categoria") {
-                        ForEach(state.prefs.categories) { cat in
+                        ForEach(state.downloadCategories) { cat in
                             Button(cat.title) {
                                 Task { for i in items { await state.downloadResult(i, category: cat.index) } }
                             }
+                        }
+                        Divider()
+                        Button("Senza categoria") {
+                            Task { for i in items { await state.downloadResult(i, category: 0) } }
                         }
                     }
                 }
@@ -309,6 +319,7 @@ struct SearchView: View {
             }
         }
         .navigationTitle("Ricerca")
+        .task { if !state.prefsLoaded { await state.loadPrefs() } }   // categorie per la scelta automatica
         .navigationSubtitle(activeResults.isEmpty ? "" : "\(activeResults.count) risultati — doppio clic per scaricare")
     }
 

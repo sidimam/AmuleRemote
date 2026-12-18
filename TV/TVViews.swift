@@ -444,11 +444,22 @@ struct TVSearchView: View {
                     }
                 }
             }
+            .task { if !state.prefsLoaded { await state.loadPrefs() } }   // categorie per la scelta automatica
             .confirmationDialog(selected?.name ?? "", isPresented: Binding(
                 get: { selected != nil }, set: { if !$0 { selected = nil } }
             ), titleVisibility: .visible) {
                 if let r = selected {
-                    Button { Task { await state.downloadResult(r) } } label: { Label("Scarica", systemImage: "arrow.down.circle") }
+                    let auto = state.autoCategory(for: r)
+                    Button { Task { await state.downloadResult(r) } } label: {
+                        if let auto { Label("Scarica in \(auto.title)", systemImage: "arrow.down.circle") }
+                        else { Label("Scarica", systemImage: "arrow.down.circle") }
+                    }
+                    ForEach(state.downloadCategories.filter { $0.index != auto?.index }) { cat in
+                        Button("Scarica in \(cat.title)") { Task { await state.downloadResult(r, category: cat.index) } }
+                    }
+                    if auto != nil {
+                        Button("Scarica senza categoria") { Task { await state.downloadResult(r, category: 0) } }
+                    }
                     if info.card(for: r.name) != nil || info.have(for: r.name) != nil {
                         Button { infoTarget = r.name } label: { Label("Informazioni aggiuntive", systemImage: "info.circle") }
                     }

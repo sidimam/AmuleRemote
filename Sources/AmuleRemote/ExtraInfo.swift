@@ -51,6 +51,8 @@ struct InfoCard: Hashable {
 
     var image: URL? { raw["img"]?.string.flatMap(URL.init(string:)) }
     var kind: String { raw["kind"]?.string ?? "" }
+    /// Categoria del servizio: film, serie, adulti, spettacoli, musica, libri, fumetti.
+    var cat: String { raw["cat"]?.string ?? "" }
     var isSquare: Bool { kind == "song" || kind == "album" }
     /// Voto su 10 calcolato dal servizio (0 = nessuno): serve per ordinare.
     var score: Double { raw["score"]?.number ?? 0 }

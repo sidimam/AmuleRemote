@@ -1280,12 +1280,24 @@ final class AppState: ObservableObject {
         }
     }
 
-    func downloadResult(_ item: SearchResultItem, category: UInt64 = 0) async {
+    /// Categoria scelta in automatico dal tipo di file (nil = senza categoria).
+    func autoCategory(for item: SearchResultItem) -> CategoryItem? {
+        AutoCategory.category(name: item.name, cardCat: InfoService.shared.card(for: item.name)?.cat,
+                              in: prefs.categories)
+    }
+
+    /// Categorie da proporre nei menu di download (senza quella predefinita, indice 0).
+    var downloadCategories: [CategoryItem] { prefs.categories.filter { $0.index != 0 } }
+
+    /// `category` nil = automatica dal tipo di file; 0 = senza categoria.
+    func downloadResult(_ item: SearchResultItem, category: UInt64? = nil) async {
         guard firstFire("dl-\(hexString(item.hash))") else { return }
         if demoMode { demoDownloadResult(item); return }
+        if category == nil && !prefsLoaded { await loadPrefs() }
+        let cat = category ?? autoCategory(for: item)?.index ?? 0
         do {
             var tag = ECTag.hash16(.knownfile, item.hash)
-            tag.children = [.number(.partfileCat, category)]
+            tag.children = [.number(.partfileCat, cat)]
             let reply = try await client.request(ECPacket(.downloadSearchResult, tags: [tag]))
             if reply.opcode == .failed {
                 lastError = reply.tag(.string)?.stringValue ?? "Download non avviato"

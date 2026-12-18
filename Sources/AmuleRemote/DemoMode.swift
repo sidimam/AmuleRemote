@@ -358,6 +358,10 @@ enum DemoData {
         p.categories = [
             CategoryItem(index: 0, title: "Tutti", path: "/incoming", comment: "", color: 0, priority: 1),
             CategoryItem(index: 1, title: "Open source", path: "/incoming/oss", comment: "", color: 0x33AA55, priority: 2),
+            CategoryItem(index: 2, title: "Film", path: "/incoming/Film", comment: "", color: 0x007AFF, priority: 0),
+            CategoryItem(index: 3, title: "Musica", path: "/incoming/Musica", comment: "", color: 0xFF2D55, priority: 0),
+            CategoryItem(index: 4, title: "Libri", path: "/incoming/Libri", comment: "", color: 0xFF9500, priority: 0),
+            CategoryItem(index: 5, title: "Software", path: "/incoming/Software", comment: "", color: 0x8E8E93, priority: 0),
         ]
         return p
     }

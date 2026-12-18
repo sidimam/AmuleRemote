@@ -4,6 +4,11 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+- **Automatic download category in search** (2026-12-18). Request: «Durante la ricerca devi associare in automatico il tipo di categoria. Quindi se è un MKV associalo ad esempio a film… ne web ne app» (the same as aMule's web interface, and the category must stay editable).
+  - **What:** new `AutoCategory` in `Models.swift` picks aMule's category from the file type: audio → Music, video → Movies (TV series with S01E02/1x02 or an *amule-info* card of type series, adult with the adult words or card), ebooks/PDF → Books (Comics with comic words; cbr/cbz → Comics), rar/zip/7z → Comics only with comic words, exe/dmg/pkg/iso/apk… → Software. The category is found by name in the server's list (Film/Movies, Serie TV, Musica/Music, Libri/Books, Fumetti/Comics, Software, XXX); when it does not exist, the download stays without category as before. `AppState.downloadResult(_:category:)` uses it whenever no category is chosen (double click, *Download* button, Mac toolbar) and loads the server's categories first if needed. Download dialog on iPhone/iPad/Vision and Apple TV: *Download to Movies* first, then the other categories, then *Download without category*; Mac context menu: *Download to Movies*, and *Download to category* lists the real categories plus *No category*. Demo mode has Movies, Music, Books and Software categories. 3 new strings in all six languages.
+  - **Files:** `Sources/AmuleRemote/Models.swift`, `Sources/AmuleRemote/ExtraInfo.swift` (`InfoCard.cat`), `Sources/AmuleRemote/AppState.swift`, `Sources/AmuleRemote/SearchView.swift`, `Sources/AmuleRemote/DemoMode.swift`, `iOS/iOSSearchView.swift`, `TV/TVViews.swift`, `Localizable.xcstrings`.
+  - **Tested:** builds for iOS, tvOS, visionOS and macOS. Demo search on iPhone 18 Pro: .mkv → *Scarica in Film* first, .epub → *Scarica in Libri*, .mp3 in English → *Download to Musica* / *Download without category*; Apple TV 4K: .mkv dialog with *Scarica in Film* focused first; Mac: demo search starts and lists results (context menu not clicked: no UI scripting here). Not tested against the real server (needs the EC password).
+
 ## 1.5.4 (build 32) — 2026-12-18
 
 Additional information in search (covers, ratings, "already downloaded") from the optional *amule-info* service. All platforms build 32.
