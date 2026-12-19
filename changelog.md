@@ -4,9 +4,19 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+## 1.5.6 (build 35) — 2026-12-19
+
+*More* organised like the Settings app on iPhone, iPad and Apple Vision Pro. iOS and visionOS only.
+
+- **More organised like Settings** (2026-12-19). Request: «su iOS per iPhone deve essere come le impostazioni di iOS in un iPhone. Argomenti e poi si entra dentro… drill-down… per iPad invece si inizia come le impostazioni di iPad cioè a colonne», then «alla fine pubblica».
+  - **What:** new `iOS/iOSSettings.swift`. *More* is now a list of topics with coloured icons, like Settings: the server card at the top (connection details, *Test connection*, *Disconnect*), Statistics, Server log, Test connection, Server lists, Server profiles, General (language, go offline after inactivity), Appearance (theme, app colour), Notifications, iCloud, Face ID, About. Rows show the current value on the right (Appearance *System*, iCloud *On/Off*…). Each topic opens its page, and choices (language, theme, timeout, active profile) open their own list of options with a check mark. The (i) explanations moved to the page they belong to. iPhone (and the closed iPhone Duo): drill-down in one stack. iPad, Apple Vision Pro and the open iPhone Duo: like Settings on iPadOS, topics in a column and the topic page next to it, with the same drill-down; the app's sections stay in the sidebar (button at the top left in portrait). Mac, Apple TV and Watch unchanged. 3 new strings in all six languages.
+  - **Release:** while this was being built Apple approved 1.5.5 on iOS, macOS and tvOS, so 1.5.5 was closed for new builds (altool 90186/90062 for build 34). Version 1.5.6, build 35 on every target in `project.yml`, but only iOS and visionOS uploaded (`build_store.sh 35 "ios vision"`: the kit script now takes an optional list of platforms). visionOS 1.5.5 (still waiting for review) was cancelled and renamed 1.5.6; iOS gets a new 1.5.6 version. macOS and tvOS stay on 1.5.5 (nothing changes there). No new DMG.
+  - **Files:** `iOS/iOSSettings.swift` (new), `iOS/iOSMoreView.swift` (old list removed), `iOS/iOSAdaptiveLayout.swift` (three columns for *More*), `Localizable.xcstrings`, `project.yml` (+ regenerated project).
+  - **Tested:** demo mode. iPhone 18 Pro: topic list, General → Language list with check mark. iPad Pro 13" portrait: topics + Connection page, General → *Go offline after inactivity* list, sidebar button → Transfers. Apple Vision Pro: topics and Connection in two columns. iPhone Duo closed: topic list.
+
 ## 1.5.5 (build 33) — 2026-12-18
 
-Automatic download category in search. All platforms build 33.
+Automatic download category in search. Build 33. Approved on iOS, macOS and tvOS on 2026-12-19; on visionOS it was replaced by 1.5.6 before review.
 
 - **Release** (2026-12-18). Request: «vai subito con la 1.5.5». Version 1.5.5, build 33 on every target (`project.yml`, regenerated project). 1.5.4 build 32 was still waiting for review on iOS, macOS and visionOS: those submissions were cancelled and the versions renamed 1.5.5 (the review queue restarts); 1.5.4 on tvOS had already been approved, so tvOS gets a new 1.5.5 version. Regression tests in demo mode: iPhone 18 Pro (transfers, servers, More, search; download dialog with the automatic category, Italian and English), iPad Pro 13" (transfers, search, More with 1.5.5 (build 33)), Apple Vision Pro (transfers, search), Apple TV 4K (transfers, servers, statistics, settings; search dialog with *Scarica in Film* first), Apple Watch Series 12 (demo data), Mac (demo search). App Store: generic "What's New" in every listing language.
 

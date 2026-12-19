@@ -71,28 +71,51 @@ struct iOSSectionSelection {
 }
 
 /// Due colonne: elenco delle sezioni + contenuto. iPad e iPhone Duo aperto.
+/// «Altro» si apre come Impostazioni di iPadOS: una colonna in più con gli
+/// argomenti e, a destra, la pagina dell'argomento con il suo drill-down.
 struct iOSSplitLayout: View {
     @EnvironmentObject var state: AppState
     @State private var columns: NavigationSplitViewVisibility = .all
+    @State private var topic: SettingsTopic? = .connection
 
     var body: some View {
         let selection = iOSSectionSelection.binding(state)
-        NavigationSplitView(columnVisibility: $columns) {
-            List(iOSSection.allCases, selection: Binding(
-                get: { Optional(selection.wrappedValue) },
-                set: { if let s = $0 { selection.wrappedValue = s } }
-            )) { section in
-                Label(section.title, systemImage: section.icon).tag(section)
+        if selection.wrappedValue == .more {
+            NavigationSplitView(columnVisibility: $columns) {
+                sidebar(selection)
+            } content: {
+                SettingsTopicList(selection: $topic) { t in
+                    SettingsTopicRow(topic: t).tag(t)
+                }
+            } detail: {
+                NavigationStack {
+                    SettingsTopicDetail(topic: topic ?? .connection)
+                }
+                .id(topic)
             }
-            .navigationTitle("aMule Remote")
-            .safeAreaInset(edge: .bottom) {
-                iOSSidebarStatus()
+            .navigationSplitViewStyle(.balanced)
+        } else {
+            NavigationSplitView(columnVisibility: $columns) {
+                sidebar(selection)
+            } detail: {
+                selection.wrappedValue.content
+                    .id(selection.wrappedValue)
             }
-        } detail: {
-            selection.wrappedValue.content
-                .id(selection.wrappedValue)
+            .navigationSplitViewStyle(.balanced)
         }
-        .navigationSplitViewStyle(.balanced)
+    }
+
+    private func sidebar(_ selection: Binding<iOSSection>) -> some View {
+        List(iOSSection.allCases, selection: Binding(
+            get: { Optional(selection.wrappedValue) },
+            set: { if let s = $0 { selection.wrappedValue = s } }
+        )) { section in
+            Label(section.title, systemImage: section.icon).tag(section)
+        }
+        .navigationTitle("aMule Remote")
+        .safeAreaInset(edge: .bottom) {
+            iOSSidebarStatus()
+        }
     }
 }
 

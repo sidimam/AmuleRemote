@@ -39,6 +39,10 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 
 ## Features
 
+### New in 1.5.6 (build 35)
+
+> **1.5.6 (build 35, 19 Dec 2026, iPhone, iPad and Apple Vision Pro)** — **More** is organised like the Settings app: a list of topics with coloured icons (server, statistics, log, test connection, server lists, profiles, general, appearance, notifications, iCloud, Face ID, about), a page for each topic and a list of options for each choice. On iPad and Apple Vision Pro the topics sit in a column with the page next to it, as in Settings on iPadOS. The Mac and Apple TV stay on 1.5.5.
+
 ### New in 1.5.5 (build 33)
 
 > **1.5.5 (build 33, 18 Dec 2026)** — downloads from search go into the right aMule **category** by file type: video → Movies (TV series with S01E02/1x02), music → Music, ebooks and PDFs → Books (Comics for cbr/cbz and comic names), programs and disk images → Software, matched by name in your server's categories. Always editable: the download dialog shows *Download to Movies* first, then the other categories and *Download without category*; on the Mac the context menu does the same. Same rule as aMule's web interface.
@@ -171,7 +175,7 @@ xcrun stapler staple "aMule Remote.app"
 
 ## Versioning
 
-Marketing version and build number are kept aligned across all platforms. Current: **1.5.5 (build 33)**. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.4-build32`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
+Marketing version and build number are kept aligned across all platforms. Current: **1.5.6 (build 35)** on iOS and visionOS, **1.5.5 (build 33)** on macOS and tvOS. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.4-build32`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
 
 ## Protocol verification
 

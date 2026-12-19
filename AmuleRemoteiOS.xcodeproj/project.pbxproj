@@ -50,6 +50,7 @@
 		32F5E0E1EABE891B8115F67E /* InfoButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56274F02D3F76C1CAF243071 /* InfoButton.swift */; };
 		3397FBFB96588EAD3A8EC620 /* ECPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551D61B3C316A758F472D362 /* ECPacket.swift */; };
 		3562AC0E0C9D1CD953BC316F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 97EC007336CE595512BF2AEE /* Localizable.xcstrings */; };
+		35FB5249B4A9EEAD03F54F79 /* iOSSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DCB688644FCB4AAC4ED280 /* iOSSettings.swift */; };
 		3600ECF6F874C6BE8C862881 /* Continuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F82FCB8FB3EA2DA5AF4DEE /* Continuity.swift */; };
 		36349869280183E67F8A40A4 /* ECClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651FA7E6D56FFBBDB6FAEF9A /* ECClient.swift */; };
 		36E85D6AE0AC06C08A86D757 /* InfoButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56274F02D3F76C1CAF243071 /* InfoButton.swift */; };
@@ -157,6 +158,7 @@
 		AF1D99BE8447EBAF818B83B3 /* ECPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551D61B3C316A758F472D362 /* ECPacket.swift */; };
 		B009F50BFA981A1A92F82319 /* Continuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F82FCB8FB3EA2DA5AF4DEE /* Continuity.swift */; };
 		B085745BA3A3AB6B7C428E05 /* dockicon-blu-dark.png in Resources */ = {isa = PBXBuildFile; fileRef = B0487AD54D35D7E850BC1368 /* dockicon-blu-dark.png */; };
+		B0AB0F772B24AA1AF49F26E5 /* iOSSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DCB688644FCB4AAC4ED280 /* iOSSettings.swift */; };
 		B14DF44C4DA886E814C2A4D0 /* Ed2kLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C99AB8090B5934357EC2EA /* Ed2kLink.swift */; };
 		B44C82A6454C67721178DD99 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95166171560B398567C99D70 /* AppTheme.swift */; };
 		B46C6D3AC8F06B45A0E1537B /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEFA29040CB7283195E2EA96 /* iOSApp.swift */; };
@@ -366,6 +368,7 @@
 		B2D4006EF6572D7CC660ED72 /* dockicon-teal-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "dockicon-teal-light.png"; sourceTree = "<group>"; };
 		B4C69D4B8781A21D13A53D2A /* AppIcon-rosso.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-rosso.icon"; sourceTree = "<group>"; };
 		B8D83B8233CD542F6EC5CB1C /* SecurityNotices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityNotices.swift; sourceTree = "<group>"; };
+		B8DCB688644FCB4AAC4ED280 /* iOSSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSSettings.swift; sourceTree = "<group>"; };
 		BA2C85E4775F68A1C7AFD60B /* WatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		BACAB3C71E877E3F1198CFBC /* AppIcon-arancione.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-arancione.icon"; sourceTree = "<group>"; };
 		BCB2F9F562AFEB163A2DEAE4 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
@@ -446,6 +449,7 @@
 				7CD4338489A6FAF5CD23590B /* iOSProfilesView.swift */,
 				C1C7435FB8DF60F69CEC684E /* iOSSearchView.swift */,
 				7F203F54CA7E0BC7E2307EB6 /* iOSServersView.swift */,
+				B8DCB688644FCB4AAC4ED280 /* iOSSettings.swift */,
 				768FA165F1F35E4E60B1C688 /* iOSTransfersView.swift */,
 				BA2C85E4775F68A1C7AFD60B /* WatchBridge.swift */,
 			);
@@ -1059,6 +1063,7 @@
 				28AC7C76BD852E2FE67FF930 /* iOSProfilesView.swift in Sources */,
 				209FEFDFDE97690DF3DC15D4 /* iOSSearchView.swift in Sources */,
 				75D33DC3A8823C3EDC4B76A1 /* iOSServersView.swift in Sources */,
+				35FB5249B4A9EEAD03F54F79 /* iOSSettings.swift in Sources */,
 				42355E6510044C517132DE99 /* iOSTransfersView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1108,6 +1113,7 @@
 				9FB5C87B99D13D043D004337 /* iOSProfilesView.swift in Sources */,
 				FE4AD028CE7AEA16007DF77E /* iOSSearchView.swift in Sources */,
 				23D94CAC46066C4A6BFDCC3E /* iOSServersView.swift in Sources */,
+				B0AB0F772B24AA1AF49F26E5 /* iOSSettings.swift in Sources */,
 				0BD4CBF8CA1B05DB7D81AA01 /* iOSTransfersView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1147,7 +1153,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/iOS.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/iOS-Info.plist";
@@ -1161,7 +1167,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule iOS AppStore";
@@ -1175,7 +1181,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Widgets.entitlements;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "aMule Remote";
@@ -1185,7 +1191,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.widgets";
 				PRODUCT_NAME = "aMule Remote Widgets";
 				SDKROOT = iphoneos;
@@ -1202,7 +1208,7 @@
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/TV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/TV-Info.plist";
@@ -1213,7 +1219,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				SDKROOT = appletvos;
@@ -1228,12 +1234,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Watch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "aMule Remote";
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.watchkitapp";
 				PRODUCT_NAME = "aMule Remote";
 				SDKROOT = watchos;
@@ -1253,7 +1259,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Vision.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/iOS-Info.plist";
@@ -1263,7 +1269,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule iOS AppStore";
@@ -1283,7 +1289,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/iOS.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/iOS-Info.plist";
@@ -1297,7 +1303,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				SDKROOT = iphoneos;
@@ -1314,7 +1320,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Mac-Info.plist";
@@ -1327,7 +1333,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule Mac AppStore";
@@ -1342,12 +1348,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Watch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "aMule Remote";
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.watchkitapp";
 				PRODUCT_NAME = "aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule Watch AppStore";
@@ -1366,7 +1372,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Share-Info.plist";
@@ -1377,7 +1383,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.share";
 				PRODUCT_NAME = "Aggiungi ad aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule Share Mac AppStore";
@@ -1395,7 +1401,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Vision.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/iOS-Info.plist";
@@ -1405,7 +1411,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				SDKROOT = xros;
@@ -1419,7 +1425,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Share.entitlements;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Share-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Aggiungi ad aMule Remote";
@@ -1429,7 +1435,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.share";
 				PRODUCT_NAME = "Aggiungi ad aMule Remote";
 				SDKROOT = iphoneos;
@@ -1507,7 +1513,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Mac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Mac-Info.plist";
@@ -1520,7 +1526,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				SDKROOT = macosx;
@@ -1536,7 +1542,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/TV.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/TV-Info.plist";
@@ -1547,7 +1553,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios";
 				PRODUCT_NAME = "aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule tvOS AppStore";
@@ -1564,7 +1570,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Widgets.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Widgets-Info.plist";
@@ -1575,7 +1581,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.widgets";
 				PRODUCT_NAME = "aMule Remote Widgets";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule Widgets AppStore";
@@ -1591,7 +1597,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/ShareMac.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Share-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Aggiungi ad aMule Remote";
@@ -1601,7 +1607,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.share";
 				PRODUCT_NAME = "Aggiungi ad aMule Remote";
 				SDKROOT = macosx;
@@ -1616,7 +1622,7 @@
 				CODE_SIGN_ENTITLEMENTS = SupportFiles/Share.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = X5SR67A8AL;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SupportFiles/Share-Info.plist";
@@ -1627,7 +1633,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.sdimambro.amule-remote-ios.share";
 				PRODUCT_NAME = "Aggiungi ad aMule Remote";
 				PROVISIONING_PROFILE_SPECIFIER = "aMule Share iOS AppStore";
