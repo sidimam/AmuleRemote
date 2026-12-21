@@ -321,6 +321,7 @@ struct SearchView: View {
         .navigationTitle("Ricerca")
         .task { if !state.prefsLoaded { await state.loadPrefs() } }   // categorie per la scelta automatica
         .navigationSubtitle(activeResults.isEmpty ? "" : "\(activeResults.count) risultati — doppio clic per scaricare")
+        .infoSheetHost()
     }
 
     private struct SearchTabView: View {

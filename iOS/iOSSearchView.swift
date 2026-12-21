@@ -245,6 +245,7 @@ struct iOSSearchView: View {
             }
             .sheet(isPresented: $showFilters) { filtersSheet }
         }
+        .infoSheetHost()
     }
 
     private var filtersSheet: some View {

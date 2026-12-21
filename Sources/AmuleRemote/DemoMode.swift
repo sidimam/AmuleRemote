@@ -120,12 +120,33 @@ extension AppState {
         searchSessions.append(session)
         activeSearchID = session.id
         let sid = session.id
+        // Come una ricerca vera: i risultati arrivano a poco a poco e le fonti
+        // crescono (quindi le righe si riordinano) finché la ricerca finisce.
+        var all = DemoData.searchResults(query: text)
+        // Collaudo: `-demoBigSearch` aggiunge 60 risultati, così le righe escono e
+        // rientrano dalla parte visibile della lista mentre si riordinano.
+        if ProcessInfo.processInfo.arguments.contains("-demoBigSearch") {
+            all += (1...60).map { n in
+                SearchResultItem(hash: DemoData.hash(UInt8(100 + n)), name: "\(text) — parte \(n).mkv",
+                                 size: UInt64(n) * 10_000_000, sources: UInt64(n % 50), completeSources: 0,
+                                 alreadyKnown: false)
+            }
+        }
+        let steps = 20
         Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 900_000_000)
-            guard let self, let i = self.searchSessions.firstIndex(where: { $0.id == sid }) else { return }
-            self.searchSessions[i].results = DemoData.searchResults(query: text)
-            self.searchSessions[i].inProgress = false
-            self.searchSessions[i].progress = 1
+            for step in 1...steps {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard let self, let i = self.searchSessions.firstIndex(where: { $0.id == sid }),
+                      self.searchSessions[i].inProgress else { return }
+                let shown = all.count * step / steps
+                self.searchSessions[i].results = all.prefix(max(shown, 1)).enumerated().map { n, r in
+                    var r = r
+                    if step < steps { r.sources = UInt64((n * 13 + step * 29) % 70) + 1 }
+                    return r
+                }
+                self.searchSessions[i].progress = Double(step) / Double(steps)
+                if step == steps { self.searchSessions[i].inProgress = false }
+            }
         }
     }
 

@@ -326,6 +326,44 @@ final class InfoService: ObservableObject {
 
 // MARK: - Viste
 
+/// Apre la scheda informazioni dalla vista che contiene la lista (vedi `infoSheetHost()`).
+private struct OpenInfoKey: EnvironmentKey {
+    static let defaultValue: ((String) -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var openInfo: ((String) -> Void)? {
+        get { self[OpenInfoKey.self] }
+        set { self[OpenInfoKey.self] = newValue }
+    }
+}
+
+private struct InfoSheetTarget: Identifiable {
+    let name: String
+    var id: String { name }
+}
+
+/// La scheda presentata sopra la lista e non dalla riga: mentre una ricerca
+/// è in corso le righe si riordinano a ogni aggiornamento e una scheda legata
+/// alla riga si chiudeva e si riapriva di continuo (copertina e trama che
+/// comparivano e sparivano).
+private struct InfoSheetHost: ViewModifier {
+    @State private var target: InfoSheetTarget?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.openInfo) { name in target = InfoSheetTarget(name: name) }
+            #if !os(tvOS)
+            .sheet(item: $target) { InfoDetailSheet(name: $0.name) }
+            #endif
+    }
+}
+
+extension View {
+    /// Le copertine e le (i) «Già scaricato» al suo interno aprono la scheda da qui.
+    func infoSheetHost() -> some View { modifier(InfoSheetHost()) }
+}
+
 /// Copertina piccola accanto al nome; un tocco apre la scheda.
 struct InfoThumb: View {
     let name: String
@@ -338,6 +376,7 @@ struct InfoThumb: View {
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 26
     #endif
     @State private var shown = false
+    @Environment(\.openInfo) private var openInfo
 
     var body: some View {
         let _ = info.revision
@@ -359,7 +398,7 @@ struct InfoThumb: View {
             #if os(tvOS)
             image
             #else
-            Button { shown = true } label: { image }
+            Button { if let openInfo { openInfo(name) } else { shown = true } } label: { image }
                 .buttonStyle(.borderless)
                 .help(Text("Informazioni aggiuntive"))
                 .accessibilityLabel(Text("Informazioni aggiuntive"))
@@ -395,6 +434,7 @@ struct InfoHaveButton: View {
     let name: String
     @ObservedObject private var info = InfoService.shared
     @State private var shown = false
+    @Environment(\.openInfo) private var openInfo
 
     var body: some View {
         let _ = info.revision
@@ -405,7 +445,7 @@ struct InfoHaveButton: View {
             #if os(tvOS)
             icon
             #else
-            Button { shown = true } label: { icon }
+            Button { if let openInfo { openInfo(name) } else { shown = true } } label: { icon }
                 .buttonStyle(.borderless)
                 .help(h.wasDownloaded ? Text("Già scaricato") : Text("Già in libreria"))
                 .sheet(isPresented: $shown) { InfoDetailSheet(name: name) }
