@@ -4,6 +4,12 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+## 1.5.7 (build 37) — 2026-12-21
+
+*More* on iPad laid out like Settings on iPadOS. iOS and visionOS only.
+
+- **Release** (2026-12-21). Request: «Sì, sostituisci» (replace build 35 in review with the fix). Build 36 (still 1.5.6) was uploaded for visionOS, but iOS refused it (altool 90186/90062): Apple had approved 1.5.6 build 35 on iOS in the meantime, so it went out with the faulty iPad layout. Hence version 1.5.7, build 37 on every target in `project.yml` (regenerated project), uploaded for iOS and visionOS only (`build_store.sh 37 "ios vision"`). iOS: new 1.5.7 version. visionOS: the 1.5.6 submission (still waiting) was cancelled and the version renamed 1.5.7 (build 36 stays unused). macOS and tvOS stay on 1.5.5 (33). No new DMG. Generic "What's New".
+
 - **More on iPad: two fixed columns, like Settings** (2026-12-21). Request: «l'interfaccia di iPad è fatta male: appare la colonna a scomparsa delle impostazioni ma le impostazioni sono "dietro". La colonna delle impostazioni deve essere come quella di Unraid Drive o impostazioni di iPhone».
   - **What:** in 1.5.6 *More* used a third column; in portrait iPadOS turns it into a hiding panel over the page. Now, as in Settings on iPadOS and in Unraid Drive, choosing *More* switches the sidebar itself to the topics (back button «‹» to the app's sections, returning to the section used before), always visible, with no button to hide it; the topic page is on the right with its drill-down. Same on Apple Vision Pro and the open iPhone Duo. iPhone unchanged.
   - **Files:** `iOS/iOSAdaptiveLayout.swift` (`iOSSplitLayout`: two-column split, a navigation stack in the sidebar with the topics pushed on *More*, sidebar toggle removed there).
@@ -11,7 +17,7 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## 1.5.6 (build 35) — 2026-12-19
 
-*More* organised like the Settings app on iPhone, iPad and Apple Vision Pro. iOS and visionOS only.
+Approved on iOS on 2026-12-21; on visionOS replaced by 1.5.7 before review. *More* organised like the Settings app on iPhone, iPad and Apple Vision Pro. iOS and visionOS only.
 
 - **More organised like Settings** (2026-12-19). Request: «su iOS per iPhone deve essere come le impostazioni di iOS in un iPhone. Argomenti e poi si entra dentro… drill-down… per iPad invece si inizia come le impostazioni di iPad cioè a colonne», then «alla fine pubblica».
   - **What:** new `iOS/iOSSettings.swift`. *More* is now a list of topics with coloured icons, like Settings: the server card at the top (connection details, *Test connection*, *Disconnect*), Statistics, Server log, Test connection, Server lists, Server profiles, General (language, go offline after inactivity), Appearance (theme, app colour), Notifications, iCloud, Face ID, About. Rows show the current value on the right (Appearance *System*, iCloud *On/Off*…). Each topic opens its page, and choices (language, theme, timeout, active profile) open their own list of options with a check mark. The (i) explanations moved to the page they belong to. iPhone (and the closed iPhone Duo): drill-down in one stack. iPad, Apple Vision Pro and the open iPhone Duo: like Settings on iPadOS, topics in a column and the topic page next to it, with the same drill-down; the app's sections stay in the sidebar (button at the top left in portrait). Mac, Apple TV and Watch unchanged. 3 new strings in all six languages.
