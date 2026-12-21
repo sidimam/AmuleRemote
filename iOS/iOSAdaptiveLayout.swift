@@ -71,41 +71,61 @@ struct iOSSectionSelection {
 }
 
 /// Due colonne: elenco delle sezioni + contenuto. iPad e iPhone Duo aperto.
-/// «Altro» si apre come Impostazioni di iPadOS: una colonna in più con gli
-/// argomenti e, a destra, la pagina dell'argomento con il suo drill-down.
+/// «Altro» si apre come le Impostazioni di iPadOS (e di Unraid Drive): la
+/// colonna di sinistra passa agli argomenti (con «‹ aMule Remote» per tornare
+/// alle sezioni) e resta sempre visibile, a destra la pagina dell'argomento con
+/// il suo drill-down. Niente terza colonna: in verticale diventava un pannello
+/// a scomparsa sopra la pagina.
 struct iOSSplitLayout: View {
     @EnvironmentObject var state: AppState
     @State private var columns: NavigationSplitViewVisibility = .all
     @State private var topic: SettingsTopic? = .connection
+    /// La sezione a cui torna «‹ aMule Remote».
+    @State private var previous: iOSSection = .downloads
 
     var body: some View {
         let selection = iOSSectionSelection.binding(state)
-        if selection.wrappedValue == .more {
-            NavigationSplitView(columnVisibility: $columns) {
-                sidebar(selection)
-            } content: {
-                SettingsTopicList(selection: $topic) { t in
-                    SettingsTopicRow(topic: t).tag(t)
-                }
-            } detail: {
+        let onMore = selection.wrappedValue == .more
+        NavigationSplitView(columnVisibility: onMore ? .constant(.all) : $columns) {
+            NavigationStack(path: morePath(selection)) {
+                sectionList(selection)
+                    .navigationDestination(for: iOSSection.self) { _ in
+                        SettingsTopicList(selection: $topic) { t in
+                            SettingsTopicRow(topic: t).tag(t)
+                        }
+                        // Colonna fissa come nelle Impostazioni: niente pulsante per nasconderla.
+                        .toolbar(removing: .sidebarToggle)
+                    }
+            }
+            .toolbar(removing: onMore ? .sidebarToggle : nil)
+        } detail: {
+            if onMore {
                 NavigationStack {
                     SettingsTopicDetail(topic: topic ?? .connection)
                 }
                 .id(topic)
-            }
-            .navigationSplitViewStyle(.balanced)
-        } else {
-            NavigationSplitView(columnVisibility: $columns) {
-                sidebar(selection)
-            } detail: {
+            } else {
                 selection.wrappedValue.content
                     .id(selection.wrappedValue)
             }
-            .navigationSplitViewStyle(.balanced)
+        }
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: selection.wrappedValue) { _, s in
+            if s == .more { columns = .all } else { previous = s }
         }
     }
 
-    private func sidebar(_ selection: Binding<iOSSection>) -> some View {
+    /// «Altro» scelto = argomenti aperti nella colonna; «‹ aMule Remote» = torna alla sezione di prima.
+    private func morePath(_ selection: Binding<iOSSection>) -> Binding<[iOSSection]> {
+        Binding(
+            get: { selection.wrappedValue == .more ? [.more] : [] },
+            set: { path in
+                if path.isEmpty, selection.wrappedValue == .more { selection.wrappedValue = previous }
+            }
+        )
+    }
+
+    private func sectionList(_ selection: Binding<iOSSection>) -> some View {
         List(iOSSection.allCases, selection: Binding(
             get: { Optional(selection.wrappedValue) },
             set: { if let s = $0 { selection.wrappedValue = s } }

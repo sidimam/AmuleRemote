@@ -4,6 +4,11 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+- **More on iPad: two fixed columns, like Settings** (2026-12-21). Request: «l'interfaccia di iPad è fatta male: appare la colonna a scomparsa delle impostazioni ma le impostazioni sono "dietro". La colonna delle impostazioni deve essere come quella di Unraid Drive o impostazioni di iPhone».
+  - **What:** in 1.5.6 *More* used a third column; in portrait iPadOS turns it into a hiding panel over the page. Now, as in Settings on iPadOS and in Unraid Drive, choosing *More* switches the sidebar itself to the topics (back button «‹» to the app's sections, returning to the section used before), always visible, with no button to hide it; the topic page is on the right with its drill-down. Same on Apple Vision Pro and the open iPhone Duo. iPhone unchanged.
+  - **Files:** `iOS/iOSAdaptiveLayout.swift` (`iOSSplitLayout`: two-column split, a navigation stack in the sidebar with the topics pushed on *More*, sidebar toggle removed there).
+  - **Tested:** demo mode. iPad Pro 13" portrait and landscape: topics + Connection, General → Language list, Statistics, «‹» back to Transfers with the status bar, *More* again from the sidebar. Apple Vision Pro: two columns with «‹». iPhone Duo open: two columns. iPhone 18 Pro: topic list as before.
+
 ## 1.5.6 (build 35) — 2026-12-19
 
 *More* organised like the Settings app on iPhone, iPad and Apple Vision Pro. iOS and visionOS only.
