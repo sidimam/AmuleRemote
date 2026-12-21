@@ -276,9 +276,12 @@ final class AppState: ObservableObject {
         profiles = ProfileStore.load()
         defaultProfileID = ProfileStore.defaultID
 
-        // Migrazione: il server già configurato nelle build precedenti diventa
-        // il primo profilo (e quello predefinito).
-        if profiles.isEmpty && !host.isEmpty && host.uppercased() != "DEMO" {
+        // Migrazione: il server già configurato nelle build precedenti ai
+        // profili diventa il primo profilo (e quello predefinito). Solo se i
+        // profili non sono mai stati salvati: dopo che l'utente ha eliminato
+        // l'ultimo profilo l'elenco salvato è vuoto ma esiste, e il server
+        // rimasto nei campi host/porta non deve tornare come profilo.
+        if profiles.isEmpty && !ProfileStore.everSaved && !host.isEmpty && host.uppercased() != "DEMO" {
             let p = ServerProfile(name: host, host: host, port: port)
             profiles = [p]
             defaultProfileID = p.id
@@ -457,10 +460,25 @@ final class AppState: ObservableObject {
         deletedProfileIDs = deleted
         pushProfilesToCloud()
         OfflineCache.delete(server: p.address)
+        let stillListed = profiles.contains(where: { $0.address == p.address })
         // Via anche l'eventuale voce storica, che altrimenti la ricerca della
         // password ritroverebbe se il server venisse aggiunto di nuovo.
-        if !profiles.contains(where: { $0.address == p.address }) {
+        if !stillListed {
             Keychain.deletePassword(account: p.address)
+        }
+        // Il server eliminato era quello corrente: si passa al nuovo profilo
+        // predefinito oppure, se non ne restano, si svuotano i campi. Prima
+        // host e porta restavano salvati e al riavvio l'app li riproponeva
+        // (chiedendo la password).
+        if !stillListed && host == p.host && port == p.port {
+            if connected || offline || connecting { Task { await disconnect() } }
+            if let next = profiles.first(where: { $0.id == defaultProfileID }) ?? profiles.first {
+                applyProfile(next)
+            } else {
+                host = ""
+                password = ""
+                Keychain.deleteSharedProfile()
+            }
         }
     }
 

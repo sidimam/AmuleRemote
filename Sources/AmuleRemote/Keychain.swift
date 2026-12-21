@@ -120,6 +120,11 @@ enum Keychain {
         SecItemAdd(add as CFDictionary, nil)
     }
 
+    /// Nessun profilo rimasto: le estensioni non devono più usare il server eliminato.
+    static func deleteSharedProfile() {
+        SecItemDelete(sharedQuery() as CFDictionary)
+    }
+
     static func loadSharedProfile() -> SharedProfile? {
         var q = sharedQuery()
         q[kSecReturnData as String] = true

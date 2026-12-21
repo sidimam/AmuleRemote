@@ -130,6 +130,10 @@ enum ProfileStore {
         }
     }
 
+    /// I profili sono già stati salvati almeno una volta (anche come elenco
+    /// vuoto): serve a non ripetere la migrazione dai campi host/porta.
+    static var everSaved: Bool { UserDefaults.standard.object(forKey: profilesKey) != nil }
+
     static var defaultID: UUID? {
         get {
             guard let s = UserDefaults.standard.string(forKey: defaultKey) else { return nil }

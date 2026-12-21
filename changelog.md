@@ -4,6 +4,8 @@ All notable changes to aMule Remote. The same notes appear in the [GitHub Releas
 
 ## Unreleased
 
+- **Deleting a profile is permanent** (2026-12-21). Report: «se io cancello il profilo e chiudo l'app (almeno su ios), al riaprire dell'app trova ancora il profilo e mi chiede la password». Cause: deleting a profile left its host and port in the connection fields (saved in UserDefaults), and at the next launch the old migration from pre-profile builds turned that host back into a profile, now without a password. Fix: (1) when the deleted profile is the current server, the app disconnects from it and switches to the new default profile or, if none is left, clears host, password and the profile shared with the extensions; (2) the migration runs only when profiles were never saved (`ProfileStore.everSaved`), not when the saved list is empty. Files: `Sources/AmuleRemote/AppState.swift`, `Profiles.swift`, `Keychain.swift` (`deleteSharedProfile()`). Tested on the iPhone 18 Pro simulator (iOS 27.2): delete the only profile → close → reopen: empty fields, `serverProfiles = []`, `host = ""`; two profiles, delete the current one → the app switches to the other, which is the only one after a relaunch; pre-profile data (host and no saved list) still becomes a profile. Mac, Apple TV, Vision Pro and Watch targets compile; not run on the Mac (the debug build would share the installed app's settings). Not released yet.
+
 ## 1.5.7 (build 37) — 2026-12-21
 
 *More* on iPad laid out like Settings on iPadOS. iOS and visionOS only.
