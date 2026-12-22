@@ -39,6 +39,10 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 
 ## Features
 
+### New in 1.5.8 (build 39)
+
+> **1.5.8 (build 39, 22 Dec 2026, every platform)** — the app now looks like aMule's web interface: coloured section tiles in the sidebar and in *More*, **category tabs** with the number of files above Transfers, status as coloured pills, a blue bar with the percentage inside, categories with the colour chosen in aMule. On the Mac the category changes from a menu in the row, in Transfers and in Search. With the original green icon, buttons and links are now blue, as on the web. Fixed: a deleted server profile no longer comes back at the next launch, the poster sheet stays open while a search is running, readability on Apple Vision Pro, a few labels that stayed in Italian.
+
 ### New in 1.5.7 (build 37)
 
 > **1.5.7 (build 37, 21 Dec 2026, iPhone, iPad and Apple Vision Pro)** — **More** on iPad, Apple Vision Pro and the open iPhone Duo is now laid out exactly like Settings on iPadOS: the topics take the place of the sidebar and stay visible, the page opens next to them, and ‹ at the top goes back to the app's sections. In 1.5.6 the topics were a third column that, in portrait, slid over the page. The Mac and Apple TV stay on 1.5.5.
@@ -94,7 +98,7 @@ Native **macOS, iOS, iPadOS, visionOS and tvOS** app (SwiftUI, with an **Apple W
 - **Project license**: the repository is now under the [MIT License](LICENSE); GitHub issue templates added.
 
 - **Transfers**: download queue with progress, speed, sources, ETA, status and **download age** (days in queue); pause / resume / stop / delete; priority (low/normal/high/auto); category assignment; add `ed2k://` links; multi-selection with an action bar; "Remove completed"; active uploads panel (Mac).
-- **Search**: **local** and **global (server)**, tabbed (several searches at once), with filters (file type, extension, min/max size, availability) and an automatic 120 s timeout. Double-click / tap a result to download it. Results already in your transfers are highlighted in **red**, files you already downloaded in **green**.
+- **Search**: **local** and **global (server)**, tabbed (several searches at once), with filters (file type, extension, min/max size, availability) and an automatic 120 s timeout. Double-click / tap a result to download it. Results already in your transfers carry a *Queued* pill, files you already downloaded a *Downloaded* pill *(1.5.8)*.
 - **Servers**: server list with users/files/ping, connect (double-click / tap), disconnect, add, remove, update the list from a `server.met` URL; **eD2k** and **Kad** network controls.
 - **Shared files** *(Mac)*: list with requests/uploads, share priority, reload shared folders, copy ed2k link.
 - **Statistics** and the server **log** in real time; **connection test** (EC port and optional web server) on iOS.
@@ -179,7 +183,7 @@ xcrun stapler staple "aMule Remote.app"
 
 ## Versioning
 
-Marketing version and build number are kept aligned across all platforms. Current: **1.5.7 (build 37)** on iOS and visionOS, **1.5.5 (build 33)** on macOS and tvOS. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.4-build32`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
+Marketing version and build number are kept aligned across all platforms. Current: **1.5.8 (build 39)** on every platform. (In 1.5.2 visionOS was build 30, a rebuild of the same code because App Store Connect lost its build 29 upload.) Release tags follow the pattern `v1.5.8-build39`. Every release has the same *What's new* in [changelog.md](changelog.md), in the GitHub release notes, in the App Store listing of every platform, in the [wiki](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the Homebrew tap README.
 
 ## Protocol verification
 
