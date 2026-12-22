@@ -17,6 +17,8 @@ struct SearchView: View {
     @State private var resultFilter = ""
     @State private var invertFilter = false
     @State private var hideKnown = false
+    /// Categoria scelta a mano nella riga (indice 0 = senza): vince su quella automatica.
+    @State private var pickedCategories: [Data: UInt64] = [:]
     // Come su iOS i filtri si mostrano/nascondono col pulsante "slider".
     @AppStorage("macShowSearchFilters") private var showFilters = true
     @ObservedObject private var info = InfoService.shared
@@ -194,9 +196,9 @@ struct SearchView: View {
                     Spacer()
                     Button {
                         let items = sortedResults.filter { selection.contains($0.hash) }
-                        Task { for i in items { await state.downloadResult(i) } }
+                        download(items)
                     } label: {
-                        Label("Scarica", systemImage: "arrow.down.circle.fill")
+                        Label("Scarica", systemImage: "tray.and.arrow.down")
                     }
                     .disabled(selection.isEmpty)
                 }
@@ -240,19 +242,14 @@ struct SearchView: View {
                     HStack(spacing: 6) {
                         InfoThumb(name: r.name)
                         let m = state.matchState(for: r.hash)
-                        if m != .none {
-                            Image(systemName: m == .completed ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                                .foregroundStyle(m.color ?? .primary)
-                        }
                         Text(r.name)
-                            .foregroundStyle(nameColor(r))
                             .help(m == .completed ? "Già scaricato in precedenza"
                                   : m == .downloading ? "Già nei trasferimenti" : r.name)
                         Spacer(minLength: 0)
                         InfoHaveButton(name: r.name)
                     }
                 }
-                .width(min: 260, ideal: 420)
+                .width(min: 260, ideal: 360)
 
                 TableColumn("Giudizio", value: \.infoScore) { r in
                     InfoBadge(name: r.name)
@@ -266,7 +263,6 @@ struct SearchView: View {
 
                 TableColumn("Fonti", value: \.sources) { r in
                     Text("\(r.sources)")
-                        .foregroundStyle(r.sources > 10 ? .green : .primary)
                 }
                 .width(60)
 
@@ -275,25 +271,32 @@ struct SearchView: View {
                 }
                 .width(70)
 
+                TableColumn("Stato") { r in
+                    if let pill = state.matchState(for: r.hash).pill { StatusPill(pill.text, pill.tone) }
+                }
+                .width(90)
+
+                // Categoria e scarica nella riga, come la colonna Azioni del web.
+                TableColumn("Categoria") { r in
+                    categoryCell(r)
+                }
+                .width(min: 130, ideal: 150)
+
                 TableColumn("Hash") { r in
                     Text(hexString(r.hash))
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                 }
-                .width(min: 120, ideal: 240)
+                .width(min: 80, ideal: 120)
             }
             .onChange(of: resultsKey, initial: true) { _, _ in sortedResults = computeSortedResults() }
             .onChange(of: activeResults, initial: true) { _, results in info.want(results, state: state) }
             .contextMenu(forSelectionType: Data.self) { hashes in
                 let items = activeResults.filter { hashes.contains($0.hash) }
-                if items.count == 1, let auto = state.autoCategory(for: items[0]) {
-                    Button("Scarica in \(auto.title)") {
-                        Task { for i in items { await state.downloadResult(i) } }
-                    }
+                if items.count == 1, let auto = targetCategory(items[0]) {
+                    Button("Scarica in \(auto.title)") { download(items) }
                 } else {
-                    Button("Scarica") {
-                        Task { for i in items { await state.downloadResult(i) } }
-                    }
+                    Button("Scarica") { download(items) }
                 }
                 if !state.downloadCategories.isEmpty {
                     Menu("Scarica nella categoria") {
@@ -309,13 +312,12 @@ struct SearchView: View {
                     }
                 }
             } primaryAction: { hashes in
-                let items = activeResults.filter { hashes.contains($0.hash) }
-                Task { for i in items { await state.downloadResult(i) } }
+                download(activeResults.filter { hashes.contains($0.hash) })
             }
             .onTableDoubleClick {
                 let items = sortedResults.filter { selection.contains($0.hash) }
                 guard !items.isEmpty else { return }
-                Task { for i in items { await state.downloadResult(i) } }
+                download(items)
             }
         }
         .navigationTitle("Ricerca")
@@ -339,26 +341,17 @@ struct SearchView: View {
                 Text(session.query)
                     .lineLimit(1)
                     .frame(maxWidth: 160)
-                Text("(\(session.results.count))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                TabCount(count: session.results.count, active: isActive)
                 Button(action: close) {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold)).imageScale(.small)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .opacity(0.7)
                 .help("Chiudi questa ricerca")
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(
-                isActive ? AnyShapeStyle(Color.accentColor.opacity(0.25))
-                         : AnyShapeStyle(Color.primary.opacity(0.06)),
-                in: Capsule()
-            )
-            .overlay(Capsule().strokeBorder(isActive ? Color.accentColor : .clear, lineWidth: 1))
-            .contentShape(Capsule())
+            .font(.callout.weight(isActive ? .semibold : .medium))
+            .modifier(WebTabStyle(active: isActive))
             .onTapGesture(perform: select)
         }
     }
@@ -374,9 +367,36 @@ struct SearchView: View {
         }
     }
 
-    private func nameColor(_ r: SearchResultItem) -> Color {
-        if let c = state.matchState(for: r.hash).color { return c }
-        return r.alreadyKnown ? .secondary : .primary
+    /// La categoria in cui finirà il file: scelta dal tipo di file, o a mano dal menu.
+    private func targetCategory(_ r: SearchResultItem) -> CategoryItem? {
+        if let picked = pickedCategories[r.hash] { return state.downloadCategories.first { $0.index == picked } }
+        return state.autoCategory(for: r)
+    }
+
+    private func download(_ items: [SearchResultItem]) {
+        Task { for i in items { await state.downloadResult(i, category: pickedCategories[i.hash]) } }
+    }
+
+    private func categoryCell(_ r: SearchResultItem) -> some View {
+        HStack(spacing: 5) {
+            if !state.downloadCategories.isEmpty {
+                let cat = targetCategory(r)
+                if let cat { CategorySwatch(category: cat) }
+                Menu {
+                    CategoryMenuItems { pickedCategories[r.hash] = $0 }
+                } label: {
+                    if let cat { Text(verbatim: cat.title) } else { Text("Senza categoria") }
+                }
+                .menuStyle(.borderlessButton)
+            }
+            Spacer(minLength: 0)
+            Button { download([r]) } label: {
+                Image(systemName: "tray.and.arrow.down").foregroundStyle(.tint)
+            }
+            .buttonStyle(.borderless)
+            .help("Scarica")
+            .accessibilityLabel(Text("Scarica"))
+        }
     }
 
     private func startSearch() {

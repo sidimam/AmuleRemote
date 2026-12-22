@@ -55,7 +55,7 @@ struct TVRootView: View {
                         set: { state.selectedSection = $0 }
                     )) {
                         TVTransfersView()
-                            .tabItem { Label("Trasferimenti", systemImage: "arrow.down.circle") }
+                            .tabItem { Label("Trasferimenti", systemImage: AppSection.downloads.icon) }
                             .tag(AppSection.downloads)
                         TVSearchView()
                             .tabItem { Label("Ricerca", systemImage: "magnifyingglass") }
@@ -64,10 +64,10 @@ struct TVRootView: View {
                             .tabItem { Label("Server", systemImage: "server.rack") }
                             .tag(AppSection.servers)
                         TVStatsView()
-                            .tabItem { Label("Statistiche", systemImage: "chart.bar") }
+                            .tabItem { Label("Statistiche", systemImage: AppSection.stats.icon) }
                             .tag(AppSection.stats)
                         TVSettingsView()
-                            .tabItem { Label("Impostazioni", systemImage: "gearshape") }
+                            .tabItem { Label("Impostazioni", systemImage: AppSection.prefs.icon) }
                             .tag(AppSection.prefs)
                     }
                 }

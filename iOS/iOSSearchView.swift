@@ -105,24 +105,18 @@ struct iOSSearchView: View {
                                 HStack(spacing: 5) {
                                     if session.inProgress { ProgressView().controlSize(.mini) }
                                     Text(session.query).lineLimit(1)
-                                    Text("(\(session.results.count))")
-                                        .font(.caption2).foregroundStyle(.secondary)
+                                    TabCount(count: session.results.count, active: state.activeSearchID == session.id)
                                     Button {
                                         Task { await state.closeSearchSession(session.id) }
                                     } label: {
                                         Image(systemName: "xmark")
                                             .font(.caption2.weight(.bold)).imageScale(.small)
                                     }
-                                    .foregroundStyle(.secondary)
+                                    .buttonStyle(.plain)
+                                    .opacity(0.7)
                                 }
-                                .font(.footnote)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(
-                                    state.activeSearchID == session.id
-                                        ? AnyShapeStyle(Color.accentColor.opacity(0.25))
-                                        : AnyShapeStyle(Color.primary.opacity(0.06)),
-                                    in: Capsule())
+                                .font(.footnote.weight(state.activeSearchID == session.id ? .semibold : .medium))
+                                .modifier(WebTabStyle(active: state.activeSearchID == session.id))
                                 .onTapGesture { state.activeSearchID = session.id }
                             }
                         }
@@ -149,26 +143,27 @@ struct iOSSearchView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 let m = state.matchState(for: r.hash)
-                                HStack(spacing: 5) {
-                                    if m != .none {
-                                        Image(systemName: m == .completed ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                                            .foregroundStyle(m.color ?? .primary)
-                                            .font(.caption)
-                                    }
-                                    Text(r.name)
-                                        .font(.subheadline)
-                                        .lineLimit(2)
-                                        .foregroundStyle(m.color ?? (r.alreadyKnown ? .secondary : .primary))
-                                }
+                                Text(r.name)
+                                    .font(.subheadline)
+                                    .lineLimit(2)
                                 HStack {
                                     Text(formatBytes(r.size))
                                     InfoBadge(name: r.name)
                                     Spacer()
                                     Text("\(r.sources) fonti (\(r.completeSources) complete)")
-                                        .foregroundStyle(r.sources > 10 ? .green : .secondary)
                                 }
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                // Dove finirà il file (categoria automatica) e se c'è già.
+                                let cat = state.autoCategory(for: r)
+                                if m != .none || cat != nil {
+                                    HStack(spacing: 8) {
+                                        if let pill = m.pill { StatusPill(pill.text, pill.tone) }
+                                        if let cat { CategoryLabel(category: cat) }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

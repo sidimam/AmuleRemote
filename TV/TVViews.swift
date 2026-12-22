@@ -193,12 +193,17 @@ struct TVTransfersView: View {
     @EnvironmentObject var state: AppState
     @State private var selected: DownloadItem?
     @State private var showPriority = false
+    @State private var showCategory = false
+    /// Scheda della categoria scelta sopra l'elenco; nil = tutti.
+    @State private var categoryFilter: UInt64?
     @State private var showAddLink = false
     @State private var newLink = ""
     @FocusState private var focusedHash: Data?
 
     private var sorted: [DownloadItem] {
-        state.downloads.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        state.downloads
+            .filter { categoryFilter == nil || $0.category == categoryFilter }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     private var anyActive: Bool { state.downloads.contains { !$0.isPaused && !$0.isComplete } }
@@ -230,6 +235,8 @@ struct TVTransfersView: View {
                 .padding(.horizontal, 60)
                 .padding(.bottom, 10)
 
+                CategoryTabs(selection: $categoryFilter)
+
                 if sorted.isEmpty {
                     ContentUnavailableView("Nessun download", systemImage: "arrow.down.circle",
                                            description: Text("Aggiungi un link eD2k o cerca un file."))
@@ -251,7 +258,7 @@ struct TVTransfersView: View {
                 if requested { showAddLink = true; state.addLinkRequested = false }
             }
             .confirmationDialog(selected?.name ?? "", isPresented: Binding(
-                get: { selected != nil && !showPriority },
+                get: { selected != nil && !showPriority && !showCategory },
                 set: { if !$0 { selected = nil } }
             ), titleVisibility: .visible) {
                 if let item = selected {
@@ -262,6 +269,9 @@ struct TVTransfersView: View {
                     }
                     Button("Ferma") { Task { await state.stop(item) } }
                     Button("Priorità…") { showPriority = true }
+                    if !state.downloadCategories.isEmpty {
+                        Button("Categoria…") { showCategory = true }
+                    }
                     Button("Elimina", role: .destructive) { Task { await state.delete(item) } }
                     Button("Annulla", role: .cancel) { selected = nil }
                 }
@@ -272,6 +282,13 @@ struct TVTransfersView: View {
                         if let item = selected { Task { await state.setPriority(item, p) } }
                         selected = nil
                     }
+                }
+                Button("Annulla", role: .cancel) { selected = nil }
+            }
+            .confirmationDialog("Categoria", isPresented: $showCategory, titleVisibility: .visible) {
+                CategoryMenuItems { cat in
+                    if let item = selected { Task { await state.setCategory(item, cat) } }
+                    selected = nil
                 }
                 Button("Annulla", role: .cancel) { selected = nil }
             }
@@ -317,16 +334,9 @@ struct TVAddLinkSheet: View {
 }
 
 struct TVDownloadRow: View {
+    @EnvironmentObject var state: AppState
     let item: DownloadItem
     var focused = false
-
-    private var barColor: Color {
-        if item.isComplete { return .green }
-        if item.status == PartFileStatus.error.rawValue { return Color(red: 0.6, green: 0, blue: 0) }
-        if item.isPaused { return .orange }
-        if item.speed > 0 || item.sourcesXfer > 0 { return .blue }
-        return .red
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -335,18 +345,16 @@ struct TVDownloadRow: View {
                 .lineLimit(1)
                 .foregroundStyle(TVInk.primary(focused))
             ProgressView(value: item.progress)
-                .tint(barColor)
+                .tint(.blue)
             HStack(spacing: 18) {
-                Text(String(format: "%.1f%% di %@", item.progress * 100, formatBytes(item.sizeFull)))
+                StatusPill(item.statusLabel, item.statusTone, onLight: focused)
+                if let cat = state.category(of: item) { CategoryLabel(category: cat) }
+                Text(verbatim: item.progress.formatted(.percent.precision(.fractionLength(1))) + " · " + formatBytes(item.sizeFull))
                 Text("Fonti: \(item.sourcesXfer)/\(item.sources)")
                 Text(FilePriority.describe(item.priority))
                 Spacer()
                 if item.speed > 0 {
-                    Text(formatSpeed(item.speed)).foregroundStyle(.green)
-                } else if item.isPaused {
-                    Text(item.statusLabel).foregroundStyle(.orange)
-                } else {
-                    Text(item.statusLabel)
+                    Text(formatSpeed(item.speed)).foregroundStyle(TVInk.primary(focused))
                 }
                 if !item.etaLabel.isEmpty { Text(item.etaLabel) }
             }
@@ -424,9 +432,13 @@ struct TVSearchView: View {
                                     InfoThumb(name: r.name)
                                     Text(r.name)
                                         .lineLimit(1)
-                                        .foregroundStyle(state.matchState(for: r.hash).color ?? TVInk.primary(focused))
+                                        .foregroundStyle(TVInk.primary(focused))
                                     InfoHaveButton(name: r.name)
                                     Spacer()
+                                    if let pill = state.matchState(for: r.hash).pill {
+                                        StatusPill(pill.text, pill.tone, onLight: focused)
+                                    }
+                                    if let cat = state.autoCategory(for: r) { CategoryLabel(category: cat) }
                                     InfoBadge(name: r.name)
                                     Text(formatBytes(r.size))
                                     Text("Fonti: \(r.completeSources)/\(r.sources)")
@@ -440,7 +452,7 @@ struct TVSearchView: View {
                     Section {
                         Label("Nessuna ricerca", systemImage: "magnifyingglass")
                             .foregroundStyle(.secondary)
-                        InfoButton("Scrivi il testo nella barra di ricerca e premi Cerca. I risultati già in download sono in rosso, quelli già scaricati in verde.")
+                        InfoButton("Scrivi il testo nella barra di ricerca e premi Cerca. I risultati già in download hanno l'etichetta «In coda», quelli già scaricati «Scaricato».")
                     }
                 }
             }
@@ -638,7 +650,7 @@ struct TVSettingsView: View {
                     TVPickerRow(title: "Colore app", icon: "paintpalette",
                                 options: AppIconColor.all.map { (value: $0.key, label: String(localized: $0.labelText), icon: nil) },
                                 selection: $state.iconColor,
-                                color: { AppIconColor.tint(for: $0) })
+                                color: { AppIconColor.swatch(for: $0) })
                     TVToggleRow(title: "Sincronizza profili con iCloud", icon: "icloud", isOn: Binding(
                         get: { state.iCloudSyncEnabled },
                         set: { state.setCloudSync($0) }))

@@ -58,38 +58,22 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Colori di sistema Apple, come le icone di Impostazioni.
+    /// Gli stessi colori per argomento della barra dell'interfaccia web.
     var color: Color {
         switch self {
-        case .connection: return .green
-        case .stats: return .blue
-        case .log: return .gray
-        case .test: return .teal
-        case .serverLists: return .indigo
-        case .profiles: return .orange
-        case .general: return .gray
-        case .appearance: return .blue
+        case .connection: return .blue
+        case .stats: return .orange
+        case .log: return .brown
+        case .test: return .mint
+        case .serverLists: return .teal
+        case .profiles: return .gray
+        case .general: return .webGraphite
+        case .appearance: return .purple
         case .notifications: return .red
         case .icloud: return .cyan
         case .security: return .green
-        case .about: return .gray
+        case .about: return .blue
         }
-    }
-}
-
-/// Icona bianca su quadrato colorato, come in Impostazioni.
-struct SettingsIcon: View {
-    let symbol: String
-    let color: Color
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 29
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.subheadline.weight(.semibold))
-            .imageScale(.medium)
-            .foregroundStyle(.white)
-            .frame(width: side, height: side)
-            .background(color.gradient, in: RoundedRectangle(cornerRadius: side * 0.24, style: .continuous))
     }
 }
 
@@ -296,7 +280,8 @@ struct SettingsTopicDetail: View {
                     IconColorPicker(selection: $state.iconColor)
                 }
             } header: {
-                InfoHeader(info: InfoButton("Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS)."))
+                InfoHeader(info: InfoButton("Il colore dell'app tinge pulsanti e link su tutti i dispositivi e cambia l'icona su iPhone, iPad e Apple Vision Pro; su Apple Watch resta l'icona originale (limite di watchOS).",
+                                                      "Con l'icona verde originale pulsanti e link sono blu, come nell'interfaccia web di aMule."))
             }
 
         case .notifications:

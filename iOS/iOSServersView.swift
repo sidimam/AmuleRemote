@@ -68,7 +68,7 @@ struct iOSServersView: View {
                                     }
                                     Text(s.name).font(.subheadline)
                                     if s.failed > 2 {
-                                        Text("\(s.failed) errori")
+                                        Text("\(Int(s.failed)) errori")
                                             .font(.caption2)
                                             .foregroundStyle(.red)
                                     }
@@ -76,7 +76,7 @@ struct iOSServersView: View {
                                 HStack {
                                     Text(s.address).font(.caption.monospaced())
                                     Spacer()
-                                    if s.users > 0 { Text("\(s.users) utenti") }
+                                    if s.users > 0 { Text("\(Int(s.users)) utenti") }
                                     if s.ping > 0 { Text("\(s.ping) ms") }
                                 }
                                 .font(.caption)

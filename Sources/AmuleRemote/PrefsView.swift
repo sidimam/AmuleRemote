@@ -107,7 +107,11 @@ struct PrefsView: View {
                     Text("Nessuna categoria definita").foregroundStyle(.secondary)
                 } else {
                     ForEach(state.prefs.categories) { cat in
-                        LabeledContent(cat.title, value: cat.path)
+                        LabeledContent {
+                            Text(verbatim: cat.path)
+                        } label: {
+                            if cat.index == 0 { Text("Senza categoria") } else { CategoryLabel(category: cat) }
+                        }
                     }
                 }
             }

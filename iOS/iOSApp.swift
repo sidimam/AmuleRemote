@@ -104,7 +104,7 @@ struct iOSRootView: View {
                     set: { state.selectedSection = $0 }
                 )) {
                     iOSTransfersView()
-                        .tabItem { Label("Trasferimenti", systemImage: "arrow.down.circle") }
+                        .tabItem { Label("Trasferimenti", systemImage: AppSection.downloads.icon) }
                         .tag(AppSection.downloads)
                     iOSSearchView()
                         .tabItem { Label("Ricerca", systemImage: "magnifyingglass") }
@@ -423,14 +423,10 @@ struct iOSStatusBar: View {
             }
             Spacer()
             HStack(spacing: 4) {
-                Circle()
-                    .fill(state.connState.ed2kConnected ? (state.connState.lowID ? .yellow : .green) : .red)
-                    .frame(width: 7, height: 7)
+                StatusDot(color: state.connState.ed2kConnected ? (state.connState.lowID ? .yellow : .green) : .red)
                 Text("eD2k")
-                Circle()
-                    .fill(state.connState.kadOK ? (state.connState.kadFirewalled ? .yellow : .green)
+                StatusDot(color: state.connState.kadOK ? (state.connState.kadFirewalled ? .yellow : .green)
                           : (state.connState.kadRunning ? .orange : .red))
-                    .frame(width: 7, height: 7)
                 Text("Kad")
             }
         }

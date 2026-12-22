@@ -48,12 +48,12 @@ enum FilePriority: UInt8, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .low: return "Bassa"
-        case .normal: return "Normale"
-        case .high: return "Alta"
+        case .low: return String(localized: "Bassa")
+        case .normal: return String(localized: "Normale")
+        case .high: return String(localized: "Alta")
         case .veryHigh: return "Release"
-        case .veryLow: return "Molto bassa"
-        case .auto: return "Automatica"
+        case .veryLow: return String(localized: "Molto bassa")
+        case .auto: return String(localized: "Automatica")
         case .powershare: return "PowerShare"
         }
     }
@@ -132,8 +132,8 @@ struct DownloadItem: Identifiable, Hashable, Codable {
     var ageText: String {
         guard firstSeen != nil else { return "—" }
         let d = ageDays
-        if d <= 0 { return "oggi" }
-        return d == 1 ? "1 giorno" : "\(d) giorni"
+        if d <= 0 { return String(localized: "oggi") }
+        return d == 1 ? String(localized: "1 giorno") : String(localized: "\(d) giorni")
     }
 
     var progress: Double {
@@ -263,19 +263,11 @@ struct UploadItem: Identifiable, Hashable, Codable {
 // MARK: - Search
 
 /// Whether a search result matches a file already in the transfer queue or
-/// already downloaded, so the UI can colour it.
+/// already downloaded, so the UI can say it with a pill (WebStyle.swift).
 enum SearchMatch {
     case none
-    case downloading   // presente nei trasferimenti (rosso)
-    case completed     // già scaricato in precedenza (verde)
-
-    var color: Color? {
-        switch self {
-        case .none: return nil
-        case .downloading: return .red
-        case .completed: return .green
-        }
-    }
+    case downloading   // presente nei trasferimenti: pillola «In coda»
+    case completed     // già scaricato in precedenza: pillola «Scaricato»
 }
 
 struct SearchResultItem: Identifiable, Hashable {
@@ -451,16 +443,16 @@ struct ConnState: Codable, Equatable {
     var ed2kLabel: String {
         if ed2kConnected {
             let idKind = lowID ? "LowID" : "HighID"
-            return serverName.isEmpty ? "Connesso (\(idKind))" : "\(serverName) (\(idKind))"
+            return serverName.isEmpty ? String(localized: "Connesso (\(idKind))") : "\(serverName) (\(idKind))"
         }
-        if ed2kConnecting { return "Connessione…" }
-        return "Disconnesso"
+        if ed2kConnecting { return String(localized: "In connessione…") }
+        return String(localized: "Disconnesso")
     }
 
     var kadLabel: String {
-        if !kadRunning { return "Fermo" }
-        if kadOK { return kadFirewalled ? "Connesso (firewalled)" : "Connesso (OK)" }
-        return "In connessione…"
+        if !kadRunning { return String(localized: "Fermo") }
+        if kadOK { return String(localized: "Connesso (\(kadFirewalled ? "firewalled" : "OK"))") }
+        return String(localized: "In connessione…")
     }
 
     static func parse(_ p: ECPacket) -> ConnState {

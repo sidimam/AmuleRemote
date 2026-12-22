@@ -155,7 +155,7 @@ extension AppState {
         var d = DemoData.download(seed: 91, name: item.name, size: item.size, done: 0,
                                   speed: Double.random(in: 150_000...600_000),
                                   status: .ready, ageDays: 0)
-        d.hash = item.hash          // così il risultato diventa rosso (in coda)
+        d.hash = item.hash          // così il risultato diventa «In coda»
         d.sources = item.sources
         downloads.append(d)
     }
@@ -224,14 +224,14 @@ enum DemoData {
 
     static func download(seed: UInt8, name: String, size: UInt64, done: UInt64,
                          speed: Double, status: PartFileStatus, ageDays: Int,
-                         sources: UInt64 = 0) -> DownloadItem {
+                         sources: UInt64 = 0, category: UInt64 = 0) -> DownloadItem {
         DownloadItem(hash: hash(seed), name: name, sizeFull: size, sizeDone: done,
                      sizeXfer: done, speed: speed, status: status.rawValue,
                      partmetID: UInt64(seed), stopped: false,
                      priority: 11, // Auto (normale): EC segnala prio+10 quando è automatica
 
                      sources: sources, sourcesXfer: min(sources, 3), sourcesA4AF: 0,
-                     sourcesNotCurrent: 0, category: 0,
+                     sourcesNotCurrent: 0, category: category,
                      ed2kLink: "", lastSeenComplete: 0,
                      firstSeen: Date().addingTimeInterval(-Double(ageDays) * 86_400))
     }
@@ -240,22 +240,22 @@ enum DemoData {
         [
             download(seed: 1, name: "Big Buck Bunny (2008) open movie 1080p.mkv",
                      size: 725_000_000, done: 304_000_000, speed: 850_000,
-                     status: .ready, ageDays: 2, sources: 14),
+                     status: .ready, ageDays: 2, sources: 14, category: 2),
             download(seed: 2, name: "Sintel (2010) Blender open movie 1080p.mkv",
                      size: 1_180_000_000, done: 920_000_000, speed: 1_250_000,
-                     status: .ready, ageDays: 5, sources: 23),
+                     status: .ready, ageDays: 5, sources: 23, category: 2),
             download(seed: 3, name: "Debian 12.5 netinst amd64.iso",
                      size: 662_000_000, done: 662_000_000, speed: 0,
-                     status: .complete, ageDays: 9, sources: 41),
+                     status: .complete, ageDays: 9, sources: 41, category: 5),
             download(seed: 4, name: "Ubuntu 24.04 LTS desktop amd64.iso",
                      size: 5_800_000_000, done: 700_000_000, speed: 0,
-                     status: .paused, ageDays: 1, sources: 35),
+                     status: .paused, ageDays: 1, sources: 35, category: 5),
             download(seed: 5, name: "LibreOffice 24.2 Guida introduttiva (italiano).pdf",
                      size: 12_400_000, done: 12_400_000, speed: 0,
-                     status: .complete, ageDays: 12, sources: 8),
+                     status: .complete, ageDays: 12, sources: 8, category: 4),
             download(seed: 6, name: "Tears of Steel (2012) open movie 720p.mkv",
                      size: 550_000_000, done: 2_700_000, speed: 0,
-                     status: .ready, ageDays: 0, sources: 0),
+                     status: .ready, ageDays: 0, sources: 0, category: 2),
             download(seed: 7, name: "Wikipedia (it) dump offline 2026-07.zim",
                      size: 3_200_000_000, done: 1_760_000_000, speed: 400_000,
                      status: .ready, ageDays: 4, sources: 11),
@@ -378,18 +378,18 @@ enum DemoData {
         p.webserverPort = 4711
         p.categories = [
             CategoryItem(index: 0, title: "Tutti", path: "/incoming", comment: "", color: 0, priority: 1),
-            CategoryItem(index: 1, title: "Open source", path: "/incoming/oss", comment: "", color: 0x33AA55, priority: 2),
-            CategoryItem(index: 2, title: "Film", path: "/incoming/Film", comment: "", color: 0x007AFF, priority: 0),
-            CategoryItem(index: 3, title: "Musica", path: "/incoming/Musica", comment: "", color: 0xFF2D55, priority: 0),
-            CategoryItem(index: 4, title: "Libri", path: "/incoming/Libri", comment: "", color: 0xFF9500, priority: 0),
-            CategoryItem(index: 5, title: "Software", path: "/incoming/Software", comment: "", color: 0x8E8E93, priority: 0),
+            CategoryItem(index: 1, title: "Open source", path: "/incoming/oss", comment: "", color: 0x55AA33, priority: 2),
+            CategoryItem(index: 2, title: "Film", path: "/incoming/Film", comment: "", color: 0xFF7A00, priority: 0),
+            CategoryItem(index: 3, title: "Musica", path: "/incoming/Musica", comment: "", color: 0x552DFF, priority: 0),
+            CategoryItem(index: 4, title: "Libri", path: "/incoming/Libri", comment: "", color: 0x0095FF, priority: 0),
+            CategoryItem(index: 5, title: "Software", path: "/incoming/Software", comment: "", color: 0x938E8E, priority: 0),
         ]
         return p
     }
 
     /// Risultati fittizi generati dal testo cercato: tutti riferiti a contenuti
     /// liberi. Il primo coincide con un download completato (verde) e il secondo
-    /// con uno in coda (rosso), per mostrare la colorazione dei risultati.
+    /// con uno in coda, per mostrare la pillola di stato dei risultati.
     /// Collaudo prestazioni (`-demo -demoSearch N`): N risultati sintetici,
     /// come una ricerca globale reale con centinaia di file.
     static func bulkSearchResults(count: Int) -> [SearchResultItem] {

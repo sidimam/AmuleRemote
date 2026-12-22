@@ -7,8 +7,12 @@ struct DownloadsView: View {
     @State private var confirmDelete = false
     @State private var sortOrder = [KeyPathComparator(\DownloadItem.name)]
 
+    /// Scheda della categoria scelta sopra la tabella; nil = tutti.
+    @State private var categoryFilter: UInt64?
+
     private var sortedDownloads: [DownloadItem] {
-        state.downloads.sorted(using: sortOrder)
+        let items = categoryFilter.map { c in state.downloads.filter { $0.category == c } } ?? state.downloads
+        return items.sorted(using: sortOrder)
     }
 
     private var selectedItems: [DownloadItem] {
@@ -17,7 +21,9 @@ struct DownloadsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            CategoryTabs(selection: $categoryFilter)
             Table(sortedDownloads, selection: $selection, sortOrder: $sortOrder) {
+              // Stesso ordine della pagina web: stato e categoria si vedono senza scorrere.
               Group {
                 TableColumn("N.", value: \.partmetID) { item in
                     partCell(item)
@@ -27,10 +33,47 @@ struct DownloadsView: View {
                 TableColumn("Nome", value: \.name) { item in
                     Text(item.name).help(item.name)
                 }
-                .width(min: 200, ideal: 320)
+                .width(min: 200, ideal: 270)
 
                 TableColumn("Dimensione", value: \.sizeFull) { item in
                     Text(formatBytes(item.sizeFull))
+                }
+                .width(90)
+
+                TableColumn("Avanzamento", value: \.progress) { item in
+                    progressCell(item)
+                }
+                .width(min: 110, ideal: 130)
+
+                TableColumn("Velocità", value: \.speed) { item in
+                    speedCell(item)
+                }
+                .width(85)
+
+                TableColumn("Tempo") { item in
+                    Text(item.etaLabel)
+                        .foregroundStyle(.secondary)
+                }
+                .width(75)
+
+                TableColumn("Stato", value: \.status) { item in
+                    statusCell(item)
+                }
+                .width(min: 90, ideal: 100)
+              }
+              Group {
+                TableColumn("Categoria", value: \.category) { item in
+                    categoryCell(item)
+                }
+                .width(min: 100, ideal: 120)
+
+                TableColumn("Fonti", value: \.sources) { item in
+                    sourcesCell(item)
+                }
+                .width(80)
+
+                TableColumn("Priorità", value: \.priority) { item in
+                    Text(FilePriority.describe(item.priority))
                 }
                 .width(90)
 
@@ -44,45 +87,12 @@ struct DownloadsView: View {
                 }
                 .width(90)
 
-                TableColumn("Avanzamento", value: \.progress) { item in
-                    progressCell(item)
-                }
-                .width(min: 130, ideal: 170)
-
-              }
-              Group {
-                TableColumn("Velocità", value: \.speed) { item in
-                    speedCell(item)
-                }
-                .width(85)
-
-                TableColumn("Tempo") { item in
-                    Text(item.etaLabel)
-                        .foregroundStyle(.secondary)
-                }
-                .width(75)
-
                 TableColumn("Età", value: \.ageDays) { item in
                     Text(item.isComplete ? "—" : item.ageText)
                         .foregroundStyle(.secondary)
                         .help(item.isComplete ? "" : "In download da \(item.ageText)")
                 }
                 .width(80)
-
-                TableColumn("Stato", value: \.status) { item in
-                    statusCell(item)
-                }
-                .width(110)
-
-                TableColumn("Fonti", value: \.sources) { item in
-                    sourcesCell(item)
-                }
-                .width(80)
-
-                TableColumn("Priorità", value: \.priority) { item in
-                    Text(FilePriority.describe(item.priority))
-                }
-                .width(90)
               }
             }
             .contextMenu(forSelectionType: Data.self) { hashes in
@@ -109,7 +119,7 @@ struct DownloadsView: View {
                 // Stesso "visto" di iOS: menu con selezione e pulizia dei completati.
                 Menu {
                     Button {
-                        selection = Set(state.downloads.map(\.hash))
+                        selection = Set(sortedDownloads.map(\.hash))
                     } label: {
                         Label("Seleziona tutto", systemImage: "checkmark.circle")
                     }
@@ -133,12 +143,13 @@ struct DownloadsView: View {
                 .help("Seleziona i download o rimuovi dalla lista quelli completati")
 
                 Button {
-                    Task { await state.refreshDownloads() }
+                    Task { await state.refreshDownloads(); await state.loadCategories() }
                 } label: {
                     Label("Aggiorna", systemImage: "arrow.clockwise")
                 }
             }
         }
+        .onChange(of: categoryFilter) { _, _ in selection = [] }
         .onChange(of: state.addLinkRequested) { _, requested in
             if requested { showAddLink = true; state.addLinkRequested = false }
         }
@@ -186,19 +197,13 @@ struct DownloadsView: View {
                     }
                 } label: { Label("Priorità", systemImage: "slider.horizontal.3") }
                 .fixedSize()
-                if !state.prefs.categories.isEmpty {
+                if !state.downloadCategories.isEmpty {
                     Menu {
-                        Button("Nessuna") {
+                        CategoryMenuItems { cat in
                             let items = selectedItems
-                            Task { for i in items { await state.setCategory(i, 0) } }
+                            Task { for i in items { await state.setCategory(i, cat) } }
                         }
-                        ForEach(state.prefs.categories) { cat in
-                            Button(cat.title) {
-                                let items = selectedItems
-                                Task { for i in items { await state.setCategory(i, cat.index) } }
-                            }
-                        }
-                    } label: { Label("Categoria", systemImage: "folder") }
+                    } label: { Label("Categoria", systemImage: "tag") }
                     .fixedSize()
                 }
                 Button(role: .destructive) {
@@ -228,38 +233,34 @@ struct DownloadsView: View {
     }
 
     private func progressCell(_ item: DownloadItem) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ProgressView(value: item.progress)
-                .progressViewStyle(.linear)
-                .tint(progressColor(item))
-            Text(String(format: "%.1f%%", item.progress * 100))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
+        WebProgressBar(value: item.progress)
     }
 
     private func speedCell(_ item: DownloadItem) -> some View {
         Text(item.speed > 0 ? formatSpeed(item.speed) : "—")
-            .foregroundStyle(item.speed > 0 ? Color.green : Color.secondary)
+            .foregroundStyle(item.speed > 0 ? Color.primary : Color.secondary)
     }
 
     private func statusCell(_ item: DownloadItem) -> some View {
-        Text(item.statusLabel)
-            .foregroundStyle(item.isPaused ? Color.orange : Color.primary)
+        StatusPill(item.statusLabel, item.statusTone)
+    }
+
+    /// Come la colonna Categoria del web: si legge e si cambia dalla riga.
+    private func categoryCell(_ item: DownloadItem) -> some View {
+        HStack(spacing: 5) {
+            // Fuori dal menu: su macOS l'etichetta di un menu accetta solo testo e immagini.
+            if let cat = state.category(of: item) { CategorySwatch(category: cat) }
+            Menu {
+                CategoryMenuItems { cat in Task { await state.setCategory(item, cat) } }
+            } label: {
+                if let cat = state.category(of: item) { Text(verbatim: cat.title) } else { Text("Senza categoria") }
+            }
+            .menuStyle(.borderlessButton)
+        }
     }
 
     private func sourcesCell(_ item: DownloadItem) -> some View {
         Text("\(item.sourcesXfer)/\(item.sources)" + (item.sourcesA4AF > 0 ? " (+\(item.sourcesA4AF))" : ""))
-    }
-
-    /// aMuleGUI-style bar colors: green complete, blue transferring,
-    /// orange paused/stopped, red waiting with nothing moving, dark red on error.
-    private func progressColor(_ item: DownloadItem) -> Color {
-        if item.isComplete { return .green }
-        if item.status == PartFileStatus.error.rawValue { return Color(red: 0.6, green: 0, blue: 0) }
-        if item.isPaused { return .orange }
-        if item.speed > 0 || item.sourcesXfer > 0 { return .blue }
-        return .red
     }
 
     @ViewBuilder
@@ -281,15 +282,10 @@ struct DownloadsView: View {
                 }
             }
         }
-        if !state.prefs.categories.isEmpty {
+        if !state.downloadCategories.isEmpty {
             Menu("Categoria") {
-                Button("Nessuna") {
-                    Task { for i in items { await state.setCategory(i, 0) } }
-                }
-                ForEach(state.prefs.categories) { cat in
-                    Button(cat.title) {
-                        Task { for i in items { await state.setCategory(i, cat.index) } }
-                    }
+                CategoryMenuItems { cat in
+                    Task { for i in items { await state.setCategory(i, cat) } }
                 }
             }
         }

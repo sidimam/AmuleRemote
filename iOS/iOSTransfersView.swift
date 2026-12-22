@@ -13,8 +13,11 @@ struct iOSTransfersView: View {
         state.downloads.filter { selection.contains($0.hash) }
     }
 
+    /// Scheda della categoria scelta sopra l'elenco; nil = tutti.
+    @State private var categoryFilter: UInt64?
+
     private var sortedDownloads: [DownloadItem] {
-        let items = state.downloads
+        let items = categoryFilter.map { c in state.downloads.filter { $0.category == c } } ?? state.downloads
         let sorted: [DownloadItem]
         switch sortKey {
         case "avanzamento": sorted = items.sorted { $0.progress < $1.progress }
@@ -34,6 +37,7 @@ struct iOSTransfersView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 iOSStatusBar()
+                CategoryTabs(selection: $categoryFilter)
                 List(sortedDownloads, selection: $selection) { item in
                     DownloadRow(item: item)
                         .swipeActions(edge: .leading) {
@@ -64,6 +68,11 @@ struct iOSTransfersView: View {
                                     Button(p.label) { Task { await state.setPriority(item, p) } }
                                 }
                             }
+                            if !state.downloadCategories.isEmpty {
+                                Menu("Categoria") {
+                                    CategoryMenuItems { cat in Task { await state.setCategory(item, cat) } }
+                                }
+                            }
                             if !item.ed2kLink.isEmpty {
                                 Button("Copia link eD2k") {
                                     UIPasteboard.general.string = item.ed2kLink
@@ -80,7 +89,7 @@ struct iOSTransfersView: View {
                 }
                 .listStyle(.plain)
                 .environment(\.editMode, $editMode)
-                .refreshable { await state.refreshDownloads() }
+                .refreshable { await state.refreshDownloads(); await state.loadCategories() }
 
                 if editMode == .active && !selection.isEmpty {
                     selectionBar
@@ -127,6 +136,7 @@ struct iOSTransfersView: View {
                     }
                 }
             }
+            .onChange(of: categoryFilter) { _, _ in selection = [] }
             .onChange(of: state.addLinkRequested) { _, requested in
                 if requested { showAddLink = true; state.addLinkRequested = false }
             }
@@ -168,6 +178,20 @@ struct iOSTransfersView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            if !state.downloadCategories.isEmpty {
+                Menu {
+                    CategoryMenuItems { cat in
+                        let items = selectedItems
+                        Task { for i in items { await state.setCategory(i, cat) } }
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: "tag")
+                        Text("Categoria").font(.caption2)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
             ShareLink(item: selectedItems.map(\.ed2kLink).filter { !$0.isEmpty }.joined(separator: "\n")) {
                 VStack(spacing: 3) {
                     Image(systemName: "square.and.arrow.up")
@@ -207,40 +231,28 @@ struct iOSTransfersView: View {
 }
 
 struct DownloadRow: View {
+    @EnvironmentObject var state: AppState
     let item: DownloadItem
-
-    private var barColor: Color {
-        if item.isComplete { return .green }
-        if item.status == PartFileStatus.error.rawValue { return Color(red: 0.6, green: 0, blue: 0) }
-        if item.isPaused { return .orange }
-        if item.speed > 0 || item.sourcesXfer > 0 { return .blue }
-        return .red
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(item.name)
                 .font(.subheadline)
                 .lineLimit(2)
-            ProgressView(value: item.progress)
-                .tint(barColor)
-            HStack {
-                Text(String(format: "%.1f%% di %@", item.progress * 100, formatBytes(item.sizeFull)))
-                Spacer()
-                if item.speed > 0 {
-                    Text(formatSpeed(item.speed))
-                        .foregroundStyle(.green)
-                } else {
-                    Text(item.statusLabel)
-                        .foregroundStyle(item.isPaused ? .orange : .secondary)
-                }
+            WebProgressBar(value: item.progress)
+            HStack(spacing: 8) {
+                StatusPill(item.statusLabel, item.statusTone)
+                if let cat = state.category(of: item) { CategoryLabel(category: cat) }
+                Spacer(minLength: 0)
+                if item.speed > 0 { Text(formatSpeed(item.speed)).foregroundStyle(.primary) }
+                Text(formatBytes(item.sizeFull))
             }
-            .font(.caption)
+            .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
             HStack {
                 Text("Fonti: \(item.sourcesXfer)/\(item.sources)")
                 if !item.isComplete, item.firstSeen != nil {
-                    Text("• da \(item.ageText)")
+                    if item.ageDays <= 0 { Text("• \(item.ageText)") } else { Text("• da \(item.ageText)") }
                 }
                 Spacer()
                 Text(FilePriority.describe(item.priority))
@@ -249,7 +261,7 @@ struct DownloadRow: View {
                 }
             }
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.rowDetail)
         }
         .padding(.vertical, 2)
     }

@@ -26,12 +26,15 @@ enum iOSSection: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .downloads: return "arrow.down.circle"
+        case .downloads: return "tray.and.arrow.down.fill"
         case .search: return "magnifyingglass"
         case .servers: return "server.rack"
         case .more: return "ellipsis.circle"
         }
     }
+
+    /// Riquadro colorato della barra laterale, come nel menu del web.
+    var tileColor: Color { self == .more ? .webGraphite : appSection.tileColor }
 
     var appSection: AppSection {
         switch self {
@@ -130,7 +133,12 @@ struct iOSSplitLayout: View {
             get: { Optional(selection.wrappedValue) },
             set: { if let s = $0 { selection.wrappedValue = s } }
         )) { section in
-            Label(section.title, systemImage: section.icon).tag(section)
+            Label {
+                Text(section.title)
+            } icon: {
+                SettingsIcon(symbol: section == .more ? "ellipsis" : section.icon, color: section.tileColor)
+            }
+            .tag(section)
         }
         .navigationTitle("aMule Remote")
         .safeAreaInset(edge: .bottom) {
@@ -180,9 +188,7 @@ private struct iOSNetworkDot: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Circle()
-                .fill(ok ? (warn ? Color.yellow : .green) : (pending ? .orange : .red))
-                .frame(width: 7, height: 7)
+            StatusDot(color: ok ? (warn ? .yellow : .green) : (pending ? .orange : .red))
             Text(label)
         }
     }

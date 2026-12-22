@@ -21,6 +21,28 @@ struct WatchDownload: Identifiable {
     var progress: Double
     var speed: Double
     var complete: Bool
+    var status = ""
+    var tone = "neutral"
+    var category: String?
+    var categoryColor = 0
+
+    /// Stessi colori delle pillole del web e dell'iPhone (vedi BadgeTone).
+    var toneColor: Color {
+        switch tone {
+        case "ok": return .green
+        case "warn": return .orange
+        case "bad": return .red
+        case "accent": return .blue
+        default: return .gray
+        }
+    }
+
+    /// Il server manda il colore come 0x00BBGGRR.
+    var swatch: Color {
+        Color(red: Double(categoryColor & 0xFF) / 255,
+              green: Double((categoryColor >> 8) & 0xFF) / 255,
+              blue: Double((categoryColor >> 16) & 0xFF) / 255)
+    }
 }
 
 struct WatchSnapshot {
@@ -65,10 +87,14 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         snap.kad = true
         snap.timestamp = Date()
         snap.items = [
-            WatchDownload(name: "Big Buck Bunny (2008) open movie 1080p.mkv", progress: 0.46, speed: 852_000, complete: false),
-            WatchDownload(name: "Debian 12.5 netinst amd64.iso", progress: 1.0, speed: 0, complete: true),
-            WatchDownload(name: "Sintel (2010) Blender open movie 1080p.mkv", progress: 0.81, speed: 640_000, complete: false),
-            WatchDownload(name: "Ubuntu 24.04 LTS desktop amd64.iso", progress: 0.12, speed: 0, complete: false),
+            WatchDownload(name: "Big Buck Bunny (2008) open movie 1080p.mkv", progress: 0.46, speed: 852_000, complete: false,
+                          status: String(localized: "In download"), tone: "ok", category: "Film", categoryColor: 0xFF7A00),
+            WatchDownload(name: "Debian 12.5 netinst amd64.iso", progress: 1.0, speed: 0, complete: true,
+                          status: String(localized: "Completato"), category: "Software", categoryColor: 0x938E8E),
+            WatchDownload(name: "Sintel (2010) Blender open movie 1080p.mkv", progress: 0.81, speed: 640_000, complete: false,
+                          status: String(localized: "In download"), tone: "ok", category: "Film", categoryColor: 0xFF7A00),
+            WatchDownload(name: "Ubuntu 24.04 LTS desktop amd64.iso", progress: 0.12, speed: 0, complete: false,
+                          status: String(localized: "In attesa"), tone: "warn", category: "Software", categoryColor: 0x938E8E),
         ]
         snapshot = snap
         hasData = true
@@ -91,7 +117,11 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
                 WatchDownload(name: $0["n"] as? String ?? "?",
                               progress: $0["p"] as? Double ?? 0,
                               speed: $0["s"] as? Double ?? 0,
-                              complete: $0["c"] as? Bool ?? false)
+                              complete: $0["c"] as? Bool ?? false,
+                              status: $0["t"] as? String ?? "",
+                              tone: $0["tn"] as? String ?? "neutral",
+                              category: $0["g"] as? String,
+                              categoryColor: $0["gc"] as? Int ?? 0)
             }
         }
         DispatchQueue.main.async {
@@ -182,13 +212,24 @@ struct WatchStatusList: View {
                             Text(item.name)
                                 .font(.caption2)
                                 .lineLimit(2)
-                            if item.complete {
-                                Label("Completato", systemImage: "checkmark.circle.fill")
-                                    .font(.caption2)
-                                    .foregroundStyle(.green)
-                            } else {
+                            HStack(spacing: 6) {
+                                if !item.status.isEmpty {
+                                    Text(item.status)
+                                        .foregroundStyle(item.toneColor)
+                                        .padding(.horizontal, 6)
+                                        .background(item.toneColor.opacity(0.22), in: Capsule())
+                                }
+                                if let cat = item.category {
+                                    RoundedRectangle(cornerRadius: 2).fill(item.swatch)
+                                        .frame(width: 8, height: 8)
+                                    Text(verbatim: cat).foregroundStyle(.secondary)
+                                }
+                            }
+                            .font(.caption2)
+                            .lineLimit(1)
+                            if !item.complete {
                                 ProgressView(value: item.progress)
-                                    .tint(item.speed > 0 ? .green : .secondary)
+                                    .tint(.blue)
                                 HStack {
                                     Text("\(Int(item.progress * 100))%")
                                     Spacer()

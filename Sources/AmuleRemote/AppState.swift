@@ -15,13 +15,13 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .downloads: return "arrow.down.circle"
+        case .downloads: return "tray.and.arrow.down.fill"
         case .search: return "magnifyingglass"
         case .servers: return "server.rack"
-        case .shared: return "folder"
-        case .stats: return "chart.bar"
-        case .log: return "doc.text"
-        case .prefs: return "gearshape"
+        case .shared: return "folder.fill"
+        case .stats: return "chart.bar.fill"
+        case .log: return "doc.text.fill"
+        case .prefs: return "gearshape.fill"
         }
     }
 }
@@ -166,6 +166,8 @@ final class AppState: ObservableObject {
     @Published var logText = ""
     @Published var prefs = RemotePrefs()
     @Published var prefsLoaded = false
+    /// Il server («host:porta») da cui vengono `prefs`.
+    private var prefsServer = ""
 
     private var pollTask: Task<Void, Never>?
     private var pollCounter = 0
@@ -633,8 +635,14 @@ final class AppState: ObservableObject {
             storePasswordInCurrentProfile()
             loadCompletedCache()
             loadFirstSeen()
+            // Un altro server: le preferenze lette prima non valgono più.
+            if prefsServer != "\(host):\(port)" {
+                prefsLoaded = false
+                prefs = RemotePrefs()
+            }
             markActivity()
             startPolling()
+            Task { await loadCategories() }
             startIdleWatcher()
             await refreshAll()
             await refreshServerReconnectFlag()
@@ -777,7 +785,11 @@ final class AppState: ObservableObject {
     func pushWatchSnapshot() {
         #if os(iOS)
         let items: [[String: Any]] = downloads.prefix(20).map {
-            ["n": $0.name, "p": $0.progress, "s": $0.speed, "c": $0.isComplete]
+            var d: [String: Any] = ["n": $0.name, "p": $0.progress, "s": $0.speed, "c": $0.isComplete,
+                                    "t": String(localized: String.LocalizationValue($0.statusLabel)),
+                                    "tn": $0.statusTone.rawValue]
+            if let cat = category(of: $0) { d["g"] = cat.title; d["gc"] = Int(cat.color) }
+            return d
         }
         let payload: [String: Any] = [
             "connected": connected,
@@ -1467,8 +1479,22 @@ final class AppState: ObservableObject {
             ]))
             prefs = RemotePrefs.parse(reply)
             prefsLoaded = true
+            prefsServer = "\(host):\(port)"
             Notifier.recordServerReconnect(server: "\(host):\(port)", enabled: prefs.reconnect)
         } catch { handle(error) }
+    }
+
+    /// Solo nomi e colori delle categorie, per i Trasferimenti: non tocca le altre
+    /// preferenze (che si leggono, fresche, quando servono). Un errore non disturba.
+    func loadCategories() async {
+        guard !demoMode, connected else { return }
+        guard let reply = try? await client.request(ECPacket(.getPreferences, tags: [
+            .uint32(.selectPrefs, ECPrefs.categories),
+            .uint8(.detailLevel, ECDetailLevel.full.rawValue),
+        ])) else { return }
+        let fresh = RemotePrefs.parse(reply).categories
+        prefsServer = "\(host):\(port)"
+        if fresh != prefs.categories { prefs.categories = fresh }
     }
 
     func savePrefs() async {

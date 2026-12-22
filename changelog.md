@@ -2,7 +2,22 @@
 
 All notable changes to aMule Remote. The same notes appear in the [GitHub Releases](https://github.com/sidimam/AmuleRemote/releases), in the App Store "What's New" of every platform, in the [wiki → Features](https://github.com/sidimam/AmuleRemote/wiki/Features) and in the [Homebrew tap](https://github.com/sidimam/homebrew-tap).
 
-## Unreleased
+## 1.5.8 (build 39) — 2026-12-22
+
+Same look as aMule's web interface on every platform, plus two fixes. iOS, macOS, visionOS and tvOS.
+
+- **Release** (2026-12-22). Request: «pubblica su App Store tutte le nuove build e allinea GitHub e wiki, DMG e documentazione». 1.5.7 build 37 had been approved on iOS and visionOS, so 1.5.8 is a new version everywhere (macOS and tvOS come from 1.5.5). Build 39 on every target in `project.yml` (regenerated project); build 38 is not used.
+
+- **Aligned with the web interface** (2026-12-22). Request: «la versione per macOS non è allineata graficamente alle versioni web… vedi se sono allineate graficamente con le categorie».
+  - **What:** one shared style file, `WebStyle.swift`, with the colours of the web theme.
+    - Sections: the coloured tiles of the web menu in the Mac, iPad and Vision Pro sidebars and in *More*.
+    - Transfers: category tabs («All · Movies · Music…») with the number of files, status as a coloured pill, category with the colour chosen in aMule, blue bar with the percentage inside. Mac: new column order and the category changes from a menu in the row.
+    - Search: «Queued» and «Downloaded» pills instead of red and green names, category in every row (Mac: menu and download button in the row).
+    - Apple TV: tabs, pills and *Category…* in the download dialog. Apple Watch: status pill and category.
+    - With the original green icon, buttons and links are now blue as on the web (explained behind the (i) in *Appearance*).
+  - **Fixed along the way:** category colours were read with red and blue swapped (aMule sends 0x00BBGGRR); the preferences of the previous server stayed loaded after switching server; on iPad in dark mode the tiles in the sidebar faded into the glass; on Vision Pro inactive tabs, bar tracks, network dots and row details were hard to see; priorities, connection status, download age and server users stayed in Italian in the other languages.
+  - **Files:** `Sources/AmuleRemote/WebStyle.swift` (new), `AppState.swift` (`loadCategories()`, Watch snapshot), `Models.swift`, `IconColor.swift`, `App.swift`, `DownloadsView.swift`, `SearchView.swift`, `PrefsView.swift`, `MacSettingsView.swift`, `DemoMode.swift`, `iOS/*`, `TV/*`, `Watch/WatchApp.swift`, `Localizable.xcstrings`, `project.yml`.
+  - **Tested:** demo mode. Mac: Transfers, Search, aMule settings. iPhone 18 Pro: Transfers, Search, More. iPad Pro 13": Transfers, Search, More, Servers, light and dark, Italian and English; category filter and category change from the row menu (the counts follow). Apple TV 4K: Transfers and Search. Apple Vision Pro: Transfers. Apple Watch Series 12: summary and downloads. Not tested against a real server.
 
 - **Poster sheet stays open during a search** (2026-12-21). Report: tapping a poster while a search is still running made the poster and plot «flip», appearing and disappearing as if the page kept refreshing, more stable once the search reached 100% (iPhone). Cause: the sheet was attached to the result row. While a search runs the rows re-sort at every update; the tapped row left and re-entered the visible part of the list, and each time it came back its sheet was presented again (or it vanished). Fix: the sheet is now presented by the search view itself (`infoSheetHost()` with an `openInfo` environment action in `ExtraInfo.swift`); posters and the blue (i) «Already downloaded» call it, and keep their own sheet only where no host exists. Applied to the iPhone/iPad/Vision search and to the Mac search. Testing aids: the demo search now arrives in steps over about 18 s with changing sources (like a real one), `-demoBigSearch` adds 60 results, and `scripts/mock_amule_info.py` is a local fake amule-info service (`-demo -infoService http://127.0.0.1:8799/info -infoPassword prova`). Tested on the iPhone 18 Pro simulator: without the fix the sheet did not stay open while the 70 results re-sorted; with the fix 30 screenshots over 9 s show the same sheet until the search ended, and a tap after the end opens the right title. Mac, Apple TV and Vision Pro compile. Files: `Sources/AmuleRemote/ExtraInfo.swift`, `SearchView.swift`, `DemoMode.swift`, `iOS/iOSSearchView.swift`, `scripts/mock_amule_info.py`. Not released yet.
 

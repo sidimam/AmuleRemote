@@ -36,8 +36,15 @@ struct AppIconColor: Identifiable, Equatable {
     ]
 
     /// Tinta dell'interfaccia (pulsanti, link, evidenziazioni) coerente con il
-    /// colore icona scelto: il verde originale per «default».
+    /// colore icona scelto. Con l'icona originale è il blu dell'interfaccia web
+    /// (`--accent`), come il logo verde e i comandi blu della pagina.
     static func tint(for key: String) -> Color {
+        guard key != "default" else { return .blue }
+        return all.first { $0.key == key }?.tint ?? .blue
+    }
+
+    /// Il colore dell'icona, per i pallini del selettore.
+    static func swatch(for key: String) -> Color {
         all.first { $0.key == key }?.tint ?? all[0].tint
     }
 

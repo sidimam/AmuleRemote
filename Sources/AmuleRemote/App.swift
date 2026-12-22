@@ -170,7 +170,13 @@ struct MainSplitView: View {
     var body: some View {
         NavigationSplitView {
             List(AppSection.allCases, selection: $state.selectedSection) { section in
-                Label(section.rawValue, systemImage: section.icon).tag(section)
+                Label {
+                    Text(LocalizedStringKey(section.rawValue))
+                } icon: {
+                    SettingsIcon(symbol: section.icon, color: section.tileColor)
+                }
+                .padding(.vertical, 2)
+                .tag(section)
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210)
             .safeAreaInset(edge: .bottom) {
